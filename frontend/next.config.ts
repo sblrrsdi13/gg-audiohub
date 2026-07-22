@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    const backendUrl = process.env.BACKEND_URL || "http://localhost:4000";
+    const isProd = process.env.NODE_ENV === 'production';
+    const defaultBackend = isProd ? "https://gg-audiohub-production.up.railway.app" : "http://localhost:4000";
+    const backendUrl = process.env.BACKEND_URL || defaultBackend;
     return [
       {
         source: "/api/:path*",

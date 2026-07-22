@@ -15,8 +15,10 @@ export class ApiError extends Error {
  */
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, isFormData: boolean = false): Promise<T> {
   const isServer = typeof window === 'undefined';
+  const isProd = process.env.NODE_ENV === 'production';
+  const defaultBackend = isProd ? "https://gg-audiohub-production.up.railway.app" : "http://localhost:4000";
   const baseUrl = isServer 
-    ? `${process.env.BACKEND_URL || 'http://localhost:4000'}/api/v1`
+    ? `${process.env.BACKEND_URL || defaultBackend}/api/v1`
     : '/api/v1';
   
   const headers = new Headers(options.headers);

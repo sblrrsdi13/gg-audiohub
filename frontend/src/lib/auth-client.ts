@@ -2,7 +2,9 @@ import { createAuthClient } from "better-auth/react";
 
 const getBackendUrl = () => {
   if (typeof window === 'undefined') {
-    return process.env.BACKEND_URL || "http://localhost:4000";
+    const isProd = process.env.NODE_ENV === 'production';
+    const defaultBackend = isProd ? "https://gg-audiohub-production.up.railway.app" : "http://localhost:4000";
+    return process.env.BACKEND_URL || defaultBackend;
   }
   return ""; // Use relative path on client
 };
