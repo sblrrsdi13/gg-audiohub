@@ -13,6 +13,7 @@ function redisConnection(url: string) {
     username: parsed.username || undefined,
     password: parsed.password || undefined,
     db: Number(parsed.pathname.slice(1) || 0),
+    tls: parsed.protocol === 'rediss:' ? {} : undefined,
   };
 }
 
