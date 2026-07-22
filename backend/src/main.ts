@@ -59,7 +59,7 @@ async function bootstrap(): Promise<void> {
   }
 
   const port = config.get('PORT', { infer: true });
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   const logger = new Logger('Bootstrap');
   logger.log(`API ready at http://localhost:${port}/api/v1`);
