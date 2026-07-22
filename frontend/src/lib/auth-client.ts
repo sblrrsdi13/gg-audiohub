@@ -1,8 +1,10 @@
 import { createAuthClient } from "better-auth/react";
 
 const getBackendUrl = () => {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
-  return apiUrl.replace(/\/api\/v1\/?$/, "");
+  if (typeof window === 'undefined') {
+    return process.env.BACKEND_URL || "http://localhost:4000";
+  }
+  return ""; // Use relative path on client
 };
 
 export const authClient = createAuthClient({
