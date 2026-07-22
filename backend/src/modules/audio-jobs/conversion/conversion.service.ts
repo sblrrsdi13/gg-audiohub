@@ -45,13 +45,14 @@ export class ConversionService {
               noWarnings: true,
               preferFreeFormats: true,
               ffmpegLocation: ffmpegInstaller.path,
+              jsRuntimes: 'node', // Enable Node JS runtime for YouTube PoW challenge
             };
 
-            // Progressive fallback strategies
+            // Progressive fallback strategies for bypassing 403 errors
             if (attempt === 2) {
-              ytDlpOptions.extractorArgs = "youtube:player_client=ios,mweb,web";
+              ytDlpOptions.extractorArgs = "youtube:player_client=tv,web";
             } else if (attempt === 3) {
-              ytDlpOptions.extractorArgs = "youtube:player_client=android";
+              ytDlpOptions.extractorArgs = "youtube:player_client=ios";
             }
 
             await ytDlp(params.sourceUrl, ytDlpOptions);
