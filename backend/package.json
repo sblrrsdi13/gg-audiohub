@@ -104,5 +104,15 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@ffmpeg-installer/ffmpeg",
+      "@ffmpeg-installer/linux-x64",
+      "@prisma/client",
+      "@prisma/engines",
+      "argon2",
+      "yt-dlp-exec"
+    ]
   }
 }
