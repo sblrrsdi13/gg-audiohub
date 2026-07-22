@@ -38,7 +38,12 @@ async function bootstrap(): Promise<void> {
 
   // Better Auth is mounted before Nest routes and before the JSON body parser.
   const auth = app.get<Auth>(AUTH_INSTANCE);
-  expressApp.all('/api/auth/*splat', toNodeHandler(auth));
+  expressApp.all('/api/auth/*splat', (req, res, next) => {
+    if (req.headers['x-forwarded-host']) {
+      req.headers.host = req.headers['x-forwarded-host'] as string;
+    }
+    toNodeHandler(auth)(req, res);
+  });
 
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
