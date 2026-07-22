@@ -1,0 +1,61 @@
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public data: any,
+    message: string
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/**
+ * Reusable fetch wrapper for our API endpoints.
+ * Assumes `/api/v1` is handled by the Next.js rewrite (or standard absolute paths).
+ */
+export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, isFormData: boolean = false): Promise<T> {
+  const isServer = typeof window === 'undefined';
+  const baseUrl = isServer 
+    ? process.env.NEXT_PUBLIC_API_URL 
+    : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+  
+  const headers = new Headers(options.headers);
+  if (!isFormData && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  // Include credentials for cookies
+  const config: RequestInit = {
+    ...options,
+    headers,
+    credentials: options.credentials || 'include',
+  };
+
+  const response = await fetch(`${baseUrl}${endpoint}`, config);
+
+  if (!response.ok) {
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      data = await response.text();
+    }
+    
+    console.error(`[API ERROR] ${response.status} ${response.statusText} for URL: ${baseUrl}${endpoint}`, data);
+    const message = data?.message || response.statusText || "An API error occurred";
+    throw new ApiError(response.status, data, message);
+  }
+
+  // Handle 204 No Content
+  if (response.status === 204) {
+    return {} as T;
+  }
+
+  const result = await response.json();
+  
+  if (result && typeof result === 'object' && result.success === true && 'data' in result) {
+    return result.data as T;
+  }
+  
+  return result as T;
+}

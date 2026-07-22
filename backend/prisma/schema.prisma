@@ -1,0 +1,406 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum Role {
+  GUEST
+  MEMBER
+  PREMIUM
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum CreatorType {
+  USER
+  GROUP
+}
+
+enum AudioSource {
+  YOUTUBE
+  SOUNDCLOUD
+  DIRECT_URL
+  LOCAL_UPLOAD
+}
+
+enum AudioFormat {
+  MP3
+  WAV
+  OGG
+  FLAC
+}
+
+enum AudioFileStatus {
+  PENDING
+  DOWNLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum JobStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ModerationStatus {
+  UNKNOWN
+  PENDING
+  APPROVED
+  REJECTED
+  DELETED
+  APPEALED
+}
+
+enum Plan {
+  FREE
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentProvider {
+  STRIPE
+  MIDTRANS
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  EXPIRED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  DISCORD
+  BROWSER
+}
+
+// ---------- Auth (Better Auth managed) ----------
+
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(MEMBER)
+  banned        Boolean   @default(false)
+  banReason     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  sessions       Session[]
+  accounts       Account[]
+  robloxAccounts RobloxAccount[]
+  audioFiles     AudioFile[]
+  conversionJobs ConversionJob[]
+  uploadJobs     UploadJob[]
+  subscriptions  Subscription[]
+  payments       Payment[]
+  notifications  Notification[]
+  apiKeys        ApiKey[]
+  settings       UserSettings?
+  activityLogs   ActivityLog[]
+  auditLogs      AuditLog[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Roblox ----------
+
+model RobloxAccount {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label           String
+  encryptedApiKey String
+  creatorType     CreatorType
+  creatorId       String
+  robloxUsername  String?
+  robloxAvatarUrl String?
+  isActive        Boolean     @default(true)
+  lastValidatedAt DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  deletedAt       DateTime?
+
+  uploadJobs UploadJob[]
+
+  @@index([userId])
+  @@map("roblox_account")
+}
+
+// ---------- Audio pipeline ----------
+
+model AudioFile {
+  id          String          @id @default(uuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  tags        String[]        @default([])
+  genre       String?
+  source      AudioSource
+  sourceUrl   String?
+  storageKey  String?
+  format      AudioFormat?
+  sizeBytes   BigInt?
+  durationMs  Int?
+  status      AudioFileStatus @default(PENDING)
+  isFavorite  Boolean         @default(false)
+  folder      String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  deletedAt   DateTime?
+
+  conversionJobs ConversionJob[]
+  uploadJobs     UploadJob[]
+
+  @@index([userId, status])
+  @@map("audio_file")
+}
+
+model ConversionJob {
+  id           String      @id @default(uuid())
+  audioFileId  String
+  audioFile    AudioFile   @relation(fields: [audioFileId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       JobStatus   @default(QUEUED)
+  targetFormat AudioFormat
+  bitrateKbps  Int?
+  sampleRateHz Int?
+  speed        Float?
+  volume       Float?
+  channels     Int?
+  error        String?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([userId, status])
+  @@map("conversion_job")
+}
+
+model UploadJob {
+  id                String           @id @default(uuid())
+  audioFileId       String
+  audioFile         AudioFile        @relation(fields: [audioFileId], references: [id], onDelete: Cascade)
+  robloxAccountId   String
+  robloxAccount     RobloxAccount    @relation(fields: [robloxAccountId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            JobStatus        @default(QUEUED)
+  priority          Int              @default(0)
+  attempts          Int              @default(0)
+  robloxAssetId     String?
+  robloxOperationId String?
+  moderationStatus  ModerationStatus @default(UNKNOWN)
+  error             String?
+  scheduledAt       DateTime?
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([userId, status])
+  @@index([moderationStatus])
+  @@map("upload_job")
+}
+
+// ---------- Billing ----------
+
+model Subscription {
+  id                 String             @id @default(uuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan               Plan               @default(FREE)
+  status             SubscriptionStatus @default(ACTIVE)
+  provider           PaymentProvider    @default(MANUAL)
+  currentPeriodStart DateTime           @default(now())
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  payments Payment[]
+
+  @@index([userId, status])
+  @@map("subscription")
+}
+
+model Payment {
+  id             String          @id @default(uuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId String?
+  subscription   Subscription?   @relation(fields: [subscriptionId], references: [id])
+  amount         Decimal         @db.Decimal(12, 2)
+  currency       String          @default("IDR")
+  provider       PaymentProvider
+  status         PaymentStatus   @default(PENDING)
+  externalId     String?
+  invoiceNumber  String          @unique
+  paidAt         DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([userId, status])
+  @@map("payment")
+}
+
+// ---------- Platform ----------
+
+model Notification {
+  id        String              @id @default(uuid())
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  channel   NotificationChannel @default(IN_APP)
+  readAt    DateTime?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@index([userId, readAt])
+  @@map("notification")
+}
+
+model ApiKey {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  keyHash    String    @unique
+  prefix     String
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("api_key")
+}
+
+model UserSettings {
+  id                     String      @id @default(uuid())
+  userId                 String      @unique
+  user                   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language               String      @default("en")
+  theme                  String      @default("system")
+  timezone               String      @default("UTC")
+  defaultRobloxAccountId String?
+  defaultFormat          AudioFormat @default(OGG)
+  defaultBitrateKbps     Int         @default(128)
+  defaultSampleRateHz    Int         @default(44100)
+  autoUpload             Boolean     @default(false)
+  autoRetry              Boolean     @default(true)
+  notifyEmail            Boolean     @default(true)
+  notifyDiscord          Boolean     @default(false)
+  notifyBrowser          Boolean     @default(true)
+  discordWebhookUrl      String?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  @@map("user_settings")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("activity_log")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@map("audit_log")
+}

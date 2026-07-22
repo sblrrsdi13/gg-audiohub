@@ -1,0 +1,19 @@
+import { Processor, WorkerHost } from '@nestjs/bullmq';
+import { Logger } from '@nestjs/common';
+import type { Job } from 'bullmq';
+import { QUEUE_NAMES } from './queue.constants';
+
+/**
+ * Reference processor — the pattern every worker follows:
+ * job data in, side effects via services, status written back to Postgres.
+ */
+@Processor(QUEUE_NAMES.CLEANUP)
+export class CleanupProcessor extends WorkerHost {
+  private readonly logger = new Logger(CleanupProcessor.name);
+
+  async process(job: Job<{ reason?: string }>): Promise<void> {
+    this.logger.log(`Cleanup job ${job.id} (${job.data.reason ?? 'scheduled'})`);
+    // TODO: delete expired temp files from R2 + prune stale queue rows.
+    await Promise.resolve();
+  }
+}
