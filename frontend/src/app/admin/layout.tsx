@@ -21,14 +21,14 @@ export default function AdminLayout({
     if (!isPending) {
       if (!session) {
         router.push("/login");
-      } else if (session.user?.role !== "ADMIN" && session.user?.role !== "SUPER_ADMIN") {
+      } else if ((session.user as any)?.role !== "ADMIN" && (session.user as any)?.role !== "SUPER_ADMIN") {
         // Redirect non-admins back to dashboard
         router.push("/dashboard");
       }
     }
   }, [session, isPending, router]);
 
-  if (isPending || !session || (session.user?.role !== "ADMIN" && session.user?.role !== "SUPER_ADMIN")) {
+  if (isPending || !session || ((session.user as any)?.role !== "ADMIN" && (session.user as any)?.role !== "SUPER_ADMIN")) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-black">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
