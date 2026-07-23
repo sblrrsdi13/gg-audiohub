@@ -111,6 +111,14 @@ export function AppSidebar() {
                   <DropdownMenuItem asChild className="hover:bg-accent focus:bg-accent cursor-pointer">
                     <Link href="/dashboard/settings/billing">Billing</Link>
                   </DropdownMenuItem>
+                  {((session?.user as any)?.role === "ADMIN" || (session?.user as any)?.role === "SUPER_ADMIN") && (
+                    <>
+                      <DropdownMenuSeparator className="bg-muted" />
+                      <DropdownMenuItem asChild className="hover:bg-accent focus:bg-accent cursor-pointer text-blue-400 focus:text-blue-400">
+                        <Link href="/admin">Admin Panel</Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
                   <DropdownMenuSeparator className="bg-muted" />
                   <DropdownMenuItem
                     className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer"
