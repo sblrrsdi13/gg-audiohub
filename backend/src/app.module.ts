@@ -17,6 +17,8 @@ import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
 import { StorageModule } from './storage/storage.module';
 import { AudioJobsModule } from './modules/audio-jobs/audio-jobs.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { NotificationModule } from './modules/notification/notification.module';
 
 @Module({
   imports: [
@@ -60,6 +62,8 @@ import { AudioJobsModule } from './modules/audio-jobs/audio-jobs.module';
     DashboardModule,
     RobloxAccountsModule,
     AudioJobsModule,
+    AdminModule,
+    NotificationModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -80,7 +80,7 @@ export function AccountCard({ account }: AccountCardProps) {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently remove the Roblox account connection "{account.label}" from AudioHub.
+                    This action cannot be undone. This will permanently remove the Roblox account connection "{account.label}" from GG AudioHub.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

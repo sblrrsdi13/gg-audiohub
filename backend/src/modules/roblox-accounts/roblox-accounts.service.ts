@@ -55,6 +55,7 @@ export class RobloxAccountsService {
         creatorType: input.creatorType,
         creatorId: input.creatorId,
         robloxUsername: profile?.username,
+        robloxDisplayName: profile?.displayName,
         robloxAvatarUrl: profile?.avatarUrl,
       },
     });
@@ -150,6 +151,7 @@ export class RobloxAccountsService {
             lastValidatedAt: checkedAt, 
             isActive: true,
             robloxUsername: profile?.username || account.robloxUsername,
+            robloxDisplayName: profile?.displayName || account.robloxDisplayName,
             robloxAvatarUrl: profile?.avatarUrl || account.robloxAvatarUrl,
           },
         });
@@ -223,6 +225,7 @@ export class RobloxAccountsService {
       creatorType: account.creatorType,
       creatorId: account.creatorId,
       robloxUsername: account.robloxUsername,
+      robloxDisplayName: account.robloxDisplayName,
       robloxAvatarUrl: account.robloxAvatarUrl,
       isActive: account.isActive,
       lastValidatedAt: account.lastValidatedAt,
@@ -231,9 +234,10 @@ export class RobloxAccountsService {
     };
   }
 
-  private async fetchRobloxProfile(creatorType: CreatorType, creatorId: string): Promise<{ username: string; avatarUrl: string } | null> {
+  private async fetchRobloxProfile(creatorType: CreatorType, creatorId: string): Promise<{ username: string; displayName: string; avatarUrl: string } | null> {
     try {
       let username = '';
+      let displayName = '';
       let avatarUrl = '';
 
       if (creatorType === CreatorType.USER) {
@@ -241,6 +245,7 @@ export class RobloxAccountsService {
         if (userRes.ok) {
           const userData = await userRes.json();
           username = userData.name;
+          displayName = userData.displayName || userData.name;
         }
 
         const avatarRes = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${creatorId}&size=420x420&format=Png&isCircular=false`);
@@ -255,6 +260,7 @@ export class RobloxAccountsService {
         if (groupRes.ok) {
           const groupData = await groupRes.json();
           username = groupData.name;
+          displayName = groupData.name;
         }
 
         const iconRes = await fetch(`https://thumbnails.roblox.com/v1/groups/icons?groupIds=${creatorId}&size=420x420&format=Png&isCircular=false`);
@@ -266,8 +272,8 @@ export class RobloxAccountsService {
         }
       }
 
-      if (username || avatarUrl) {
-        return { username, avatarUrl };
+      if (username || avatarUrl || displayName) {
+        return { username, displayName, avatarUrl };
       }
       return null;
     } catch (error) {

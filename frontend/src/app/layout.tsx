@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AudioHub",
+  title: "GG AudioHub",
   description: "Audio conversion & Roblox upload platform",
 };
 

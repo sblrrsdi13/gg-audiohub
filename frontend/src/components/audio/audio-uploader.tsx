@@ -62,7 +62,7 @@ export function AudioUploader({ onFilesSelected }: AudioUploaderProps) {
         </h3>
         
         <p className="text-sm text-muted-foreground max-w-sm mb-6">
-          Support for MP3, WAV, and OGG up to 20MB. AudioHub will automatically convert them to Roblox's required format.
+          Support for MP3, WAV, and OGG up to 20MB. GG AudioHub will automatically convert them to Roblox's required format.
         </p>
         
         <Button type="button" variant={isDragActive ? "default" : "secondary"}>

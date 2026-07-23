@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import React from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { NotificationsDropdown } from "./notifications";
 
 const BREADCRUMB_MAP: Record<string, string> = {
   "dashboard": "Home",
@@ -58,6 +59,11 @@ export function Header() {
             })}
           </BreadcrumbList>
         </Breadcrumb>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <NotificationsDropdown />
+        <ThemeToggle />
       </div>
     </header>
   );

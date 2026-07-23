@@ -19,8 +19,8 @@ export default function DashboardLayout({
           
           <div className="flex flex-col items-center justify-center pt-4 pb-0 gap-1 mt-auto">
             <div className="flex items-center gap-2 text-muted-foreground opacity-50">
-              <img src="/GG-AudioHub.svg" alt="AudioHub" className="w-6 h-6 grayscale" />
-              <span className="font-bold tracking-tight">AudioHub</span>
+              <img src="/GG-AudioHub.svg" alt="GG AudioHub" className="w-6 h-6 grayscale" />
+              <span className="font-bold tracking-tight">GG AudioHub</span>
             </div>
             <p className="text-xs text-muted-foreground/60">
               Created by{" "}
@@ -29,7 +29,7 @@ export default function DashboardLayout({
               </a>
             </p>
             <p className="text-[10px] text-muted-foreground/40 mt-1">
-              &copy; {new Date().getFullYear()} AudioHub. All rights reserved.
+              &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
             </p>
           </div>
         </main>

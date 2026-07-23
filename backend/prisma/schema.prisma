@@ -92,6 +92,7 @@ model RobloxAccount {
   creatorType     CreatorType
   creatorId       String
   robloxUsername  String?
+  robloxDisplayName String?
   robloxAvatarUrl String?
   isActive        Boolean     @default(true)
   lastValidatedAt DateTime?

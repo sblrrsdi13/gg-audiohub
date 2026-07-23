@@ -4,11 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,7 +18,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const { error } = await signIn.email({
+      const { data, error } = await signIn.email({
         email,
         password,
       });
@@ -32,8 +29,12 @@ export default function LoginPage() {
       }
 
       toast.success("Signed in successfully");
-      router.push("/dashboard");
-      router.refresh();
+      const role = (data?.user as any)?.role;
+      if (role === "ADMIN" || role === "SUPER_ADMIN") {
+        window.location.href = "/admin";
+      } else {
+        window.location.href = "/dashboard";
+      }
     } catch (err) {
       toast.error("An unexpected error occurred");
     } finally {
@@ -42,58 +43,53 @@ export default function LoginPage() {
   };
 
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
-          Sign in
-        </CardTitle>
-        <CardDescription className="text-center">
-          Enter your email and password to access AudioHub
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-            </div>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? "Signing in..." : "Sign in"}
-          </Button>
-        </form>
-      </CardContent>
-      <CardFooter className="flex flex-col space-y-4">
-        <div className="text-sm text-center text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link
-            href="/register"
-            className="font-medium text-primary hover:underline"
-          >
-            Sign up
-          </Link>
+    <div className="w-full max-w-sm mx-auto px-4 sm:px-0">
+      <h1 className="text-[32px] font-extrabold text-white text-center mb-8 drop-shadow-md">
+        Login to GG AudioHub
+      </h1>
+      
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Input
+            id="email"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={isLoading}
+            className="w-full h-[46px] bg-[#2B2E36] border-[#4F545C] text-white placeholder:text-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-white/50 text-[15px] px-4"
+          />
         </div>
-      </CardFooter>
-    </Card>
+        
+        <div>
+          <Input
+            id="password"
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={isLoading}
+            className="w-full h-[46px] bg-[#2B2E36] border-[#4F545C] text-white placeholder:text-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-white/50 text-[15px] px-4"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full h-[46px] bg-[#2B2E36] border border-[#4F545C] hover:bg-[#343741] text-gray-200 hover:text-white rounded-md font-semibold text-[15px] transition-colors disabled:opacity-50 mt-2"
+        >
+          {isLoading ? "Logging In..." : "Log In"}
+        </button>
+      </form>
+
+
+      <div className="text-center mt-6">
+        <Link href="/register" className="text-[14px] text-gray-400 hover:text-white transition-colors">
+          Don't have an account? Sign up
+        </Link>
+      </div>
+    </div>
   );
 }

@@ -37,7 +37,9 @@ export class AuthGuard implements CanActivate {
     const session = await this.auth.api.getSession({
       headers: fromNodeHeaders(request.headers),
     });
+    
     if (!session) {
+      console.error('[AuthGuard] Authentication failed. Headers:', JSON.stringify(request.headers, null, 2));
       throw new UnauthorizedException('Authentication required');
     }
 

@@ -9,7 +9,7 @@ const INFO_ITEMS = [
     content: (
       <div className="space-y-4">
         <p><strong>Effective Date:</strong> July 19, 2026</p>
-        <p>Welcome to AudioHub. We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains what information we collect, how we use it, and what rights you have in relation to it.</p>
+        <p>Welcome to GG AudioHub. We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains what information we collect, how we use it, and what rights you have in relation to it.</p>
         
         <h4 className="font-semibold text-foreground mt-4">1. Information We Collect</h4>
         <ul className="list-disc pl-5 space-y-1">
@@ -19,7 +19,7 @@ const INFO_ITEMS = [
         </ul>
 
         <h4 className="font-semibold text-foreground mt-4">2. How We Use Your Information</h4>
-        <p>We use the information collected solely to provide, operate, and maintain the AudioHub service. Specifically, your Roblox API key is used strictly to authenticate with Roblox servers and upload audio assets on your behalf.</p>
+        <p>We use the information collected solely to provide, operate, and maintain the GG AudioHub service. Specifically, your Roblox API key is used strictly to authenticate with Roblox servers and upload audio assets on your behalf.</p>
 
         <h4 className="font-semibold text-foreground mt-4">3. Data Security and Retention</h4>
         <p>We implement industry-standard security measures, including AES encryption, to protect your API keys. We do not sell, rent, or share your personal information or API keys with any third parties. Audio files may be retained temporarily for processing and history logs, but can be permanently deleted upon request or automatically after a set period.</p>
@@ -28,14 +28,14 @@ const INFO_ITEMS = [
   },
   {
     title: "Terms of Service",
-    description: "The rules and guidelines for using AudioHub.",
+    description: "The rules and guidelines for using GG AudioHub.",
     content: (
       <div className="space-y-4">
         <p><strong>Effective Date:</strong> July 19, 2026</p>
-        <p>By accessing or using AudioHub, you agree to be bound by these Terms of Service. If you disagree with any part of the terms, you may not access the service.</p>
+        <p>By accessing or using GG AudioHub, you agree to be bound by these Terms of Service. If you disagree with any part of the terms, you may not access the service.</p>
         
         <h4 className="font-semibold text-foreground mt-4">1. User Conduct and Content Rights</h4>
-        <p>You retain all rights to the audio files you upload. By using AudioHub to upload audio to Roblox, you represent and warrant that:</p>
+        <p>You retain all rights to the audio files you upload. By using GG AudioHub to upload audio to Roblox, you represent and warrant that:</p>
         <ul className="list-disc pl-5 space-y-1">
           <li>You own or have the necessary licenses, rights, and permissions to use and authorize the upload of the audio.</li>
           <li>Your audio does not infringe on the copyright, trademark, or intellectual property rights of any third party.</li>
@@ -43,10 +43,10 @@ const INFO_ITEMS = [
         </ul>
 
         <h4 className="font-semibold text-foreground mt-4">2. Roblox Compliance</h4>
-        <p>AudioHub is an independent tool and is not affiliated with, endorsed, or sponsored by Roblox Corporation. You are solely responsible for ensuring your actions on AudioHub comply with Roblox's Terms of Use. AudioHub is not liable for any moderation actions (including account bans or asset deletions) taken by Roblox against your account.</p>
+        <p>GG AudioHub is an independent tool and is not affiliated with, endorsed, or sponsored by Roblox Corporation. You are solely responsible for ensuring your actions on GG AudioHub comply with Roblox's Terms of Use. GG AudioHub is not liable for any moderation actions (including account bans or asset deletions) taken by Roblox against your account.</p>
 
         <h4 className="font-semibold text-foreground mt-4">3. Limitation of Liability</h4>
-        <p>In no event shall AudioHub or its developers be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of data, loss of access to your Roblox account, or other intangible losses, resulting from your use of our service.</p>
+        <p>In no event shall GG AudioHub or its developers be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of data, loss of access to your Roblox account, or other intangible losses, resulting from your use of our service.</p>
       </div>
     ),
   },
@@ -55,7 +55,7 @@ const INFO_ITEMS = [
     description: "Third-party software and libraries information.",
     content: (
       <div className="space-y-2">
-        <p>AudioHub is a proprietary application that utilizes the following third-party libraries. We acknowledge and are grateful to the creators of:</p>
+        <p>GG AudioHub is a proprietary application that utilizes the following third-party libraries. We acknowledge and are grateful to the creators of:</p>
         <ul className="list-disc pl-5 space-y-1">
           <li><strong>Next.js & React</strong> (MIT License)</li>
           <li><strong>NestJS</strong> (MIT License)</li>
@@ -68,9 +68,9 @@ const INFO_ITEMS = [
   },
   {
     title: "About",
-    description: "Learn more about the AudioHub project and its goals.",
+    description: "Learn more about the GG AudioHub project and its goals.",
     content: (
-      <p>AudioHub is a comprehensive automation tool specifically designed for Roblox developers. Our goal is to eliminate the tedious process of manual audio formatting, splitting, and uploading by providing a streamlined, fast, and secure dashboard powered by the Roblox Open Cloud API.</p>
+      <p>GG AudioHub is a comprehensive automation tool specifically designed for Roblox developers. Our goal is to eliminate the tedious process of manual audio formatting, splitting, and uploading by providing a streamlined, fast, and secure dashboard powered by the Roblox Open Cloud API.</p>
     ),
   },
   {
@@ -94,7 +94,7 @@ const INFO_ITEMS = [
     title: "Credits",
     description: "The awesome people and technologies behind this project.",
     content: (
-      <p>Designed and developed with ❤️ for the Roblox developer community. Special thanks to our beta testers and early adopters who helped shape AudioHub.</p>
+      <p>Designed and developed with ❤️ for the Roblox developer community. Special thanks to our beta testers and early adopters who helped shape GG AudioHub.</p>
     ),
   },
 ];

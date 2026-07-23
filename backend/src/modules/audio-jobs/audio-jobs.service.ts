@@ -111,7 +111,7 @@ export class AudioJobsService {
       include: {
         audioFile: true,
         robloxAccount: {
-          select: { label: true, creatorId: true, creatorType: true, encryptedApiKey: true }
+          select: { label: true, robloxUsername: true, robloxDisplayName: true, creatorId: true, creatorType: true, encryptedApiKey: true }
         }
       },
       orderBy: { createdAt: 'desc' }
@@ -175,6 +175,10 @@ export class AudioJobsService {
         assetId: job.robloxAssetId,
         date: job.createdAt,
         robloxAccountLabel: job.robloxAccount.label,
+        robloxAccountUsername: job.robloxAccount.robloxUsername,
+        robloxAccountDisplayName: job.robloxAccount.robloxDisplayName,
+        durationMs: job.audioFile.durationMs,
+        description: job.audioFile.description,
         error: job.error || conversion?.error,
       };
     });

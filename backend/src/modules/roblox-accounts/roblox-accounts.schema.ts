@@ -31,6 +31,7 @@ export interface RobloxAccountResponse {
   creatorType: CreatorType;
   creatorId: string;
   robloxUsername?: string | null;
+  robloxDisplayName?: string | null;
   robloxAvatarUrl?: string | null;
   isActive: boolean;
   lastValidatedAt: Date | null;

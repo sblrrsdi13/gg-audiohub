@@ -4,11 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signUp } from "@/lib/auth-client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -22,7 +19,7 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      const { error } = await signUp.email({
+      const { data, error } = await signUp.email({
         email,
         password,
         name,
@@ -34,8 +31,12 @@ export default function RegisterPage() {
       }
 
       toast.success("Account created successfully");
-      router.push("/dashboard");
-      router.refresh();
+      const role = (data?.user as any)?.role;
+      if (role === "ADMIN" || role === "SUPER_ADMIN") {
+        window.location.href = "/admin";
+      } else {
+        window.location.href = "/dashboard";
+      }
     } catch (err) {
       toast.error("An unexpected error occurred");
     } finally {
@@ -44,68 +45,65 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card>
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
-          Create an account
-        </CardTitle>
-        <CardDescription className="text-center">
-          Enter your details below to create your account
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              type="text"
-              placeholder="John Doe"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={isLoading}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? "Creating account..." : "Create account"}
-          </Button>
-        </form>
-      </CardContent>
-      <CardFooter className="flex flex-col space-y-4">
-        <div className="text-sm text-center text-muted-foreground">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-medium text-primary hover:underline"
-          >
-            Sign in
-          </Link>
+    <div className="w-full max-w-sm mx-auto px-4 sm:px-0">
+      <h1 className="text-[32px] font-extrabold text-white text-center mb-8 drop-shadow-md">
+        Sign Up for GG AudioHub
+      </h1>
+      
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Input
+            id="name"
+            type="text"
+            placeholder="Full Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            disabled={isLoading}
+            className="w-full h-[46px] bg-[#2B2E36] border-[#4F545C] text-white placeholder:text-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-white/50 text-[15px] px-4"
+          />
         </div>
-      </CardFooter>
-    </Card>
+        
+        <div>
+          <Input
+            id="email"
+            type="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            disabled={isLoading}
+            className="w-full h-[46px] bg-[#2B2E36] border-[#4F545C] text-white placeholder:text-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-white/50 text-[15px] px-4"
+          />
+        </div>
+        
+        <div>
+          <Input
+            id="password"
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={isLoading}
+            className="w-full h-[46px] bg-[#2B2E36] border-[#4F545C] text-white placeholder:text-gray-300 rounded-md focus-visible:ring-1 focus-visible:ring-white/50 text-[15px] px-4"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full h-[46px] bg-[#2B2E36] border border-[#4F545C] hover:bg-[#343741] text-gray-200 hover:text-white rounded-md font-semibold text-[15px] transition-colors disabled:opacity-50 mt-2"
+        >
+          {isLoading ? "Creating Account..." : "Sign Up"}
+        </button>
+      </form>
+      
+      <div className="text-center mt-6">
+        <Link href="/login" className="text-[14px] text-gray-400 hover:text-white transition-colors">
+          Already have an account? Sign in
+        </Link>
+      </div>
+    </div>
   );
 }
