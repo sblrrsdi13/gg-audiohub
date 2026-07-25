@@ -52,7 +52,14 @@ export function useAudioJobs() {
   const getJobs = useQuery({
     queryKey: ['audio-jobs'],
     queryFn: () => apiFetch<any[]>('/audio-jobs'),
-    refetchInterval: 30000, // Diubah dari 5000 ke 30000 (30 detik) agar tidak membanjiri request
+    refetchInterval: (query) => {
+      const jobs = query.state.data;
+      if (!jobs || !Array.isArray(jobs)) return 30000;
+      const hasActiveJobs = jobs.some(
+        (j: any) => j.status === 'PENDING' || j.status === 'PROCESSING'
+      );
+      return hasActiveJobs ? 5000 : 30000; // Poll cepat saat ada job aktif
+    },
   });
 
   const getUrlInfo = useMutation({
