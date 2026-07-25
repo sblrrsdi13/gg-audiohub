@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { DEFAULT_FORMAT_TEMPLATE } from "@/app/dashboard/settings/preferences/page";
 
 interface Job {
   id: string;
@@ -46,6 +48,11 @@ export default function LibraryPage() {
     refetchInterval: 30000,
   });
 
+  const [formatTemplate] = useLocalStorage<string>(
+    "audiohub-format-template",
+    DEFAULT_FORMAT_TEMPLATE
+  );
+
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -53,6 +60,18 @@ export default function LibraryPage() {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const handleCopyFormat = (item: any) => {
+    const robloxSpeed = item.speed ? (1 / item.speed).toFixed(4) : "1";
+    
+    const formatted = formatTemplate
+      .replace(/{id}/g, item.assetId || "0")
+      .replace(/{title}/g, item.filename || "Unknown")
+      .replace(/{artist}/g, "Unknown")
+      .replace(/{speed}/g, robloxSpeed);
+
+    handleCopy(formatted, `module-${item.id}`);
   };
 
   // Filter ONLY completed and approved audio + search query
@@ -161,7 +180,7 @@ export default function LibraryPage() {
                             variant="ghost"
                             size="sm"
                             className="h-8 text-xs text-muted-foreground hover:text-foreground opacity-50 group-hover:opacity-100 transition-opacity"
-                            onClick={() => handleCopy(`require(${item.assetId})`, `module-${item.id}`)}
+                            onClick={() => handleCopyFormat(item)}
                             title="Copy Module Format"
                           >
                             {copiedId === `module-${item.id}` ? <Check className="h-3.5 w-3.5 text-emerald-500 mr-1" /> : <FileAudio className="h-3.5 w-3.5 mr-1" />}
