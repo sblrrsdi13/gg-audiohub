@@ -23,6 +23,8 @@ const envSchema = z.object({
   R2_SECRET_ACCESS_KEY: z.string().optional(),
   R2_BUCKET: z.string().optional(),
 
+  YOUTUBE_COOKIES: z.string().optional(),
+
   ROBLOX_CLIENT_ID: z.string().optional(),
   ROBLOX_CLIENT_SECRET: z.string().optional(),
 

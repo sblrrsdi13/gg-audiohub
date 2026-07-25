@@ -51,6 +51,12 @@ export class ConversionService {
               '--ffmpeg-location', ffmpegInstaller.path
             ];
 
+            if (process.env.YOUTUBE_COOKIES) {
+              const cookiePath = path.join(os.tmpdir(), 'yt-cookies.txt');
+              await fs.writeFile(cookiePath, process.env.YOUTUBE_COOKIES.replace(/\\n/g, '\n'));
+              ytDlpArgs.push('--cookies', cookiePath);
+            }
+
             // Progressive fallback strategies for bypassing 403 errors
             if (attempt === 1) {
               ytDlpArgs.push('--extractor-args', 'youtube:player_client=android,web');

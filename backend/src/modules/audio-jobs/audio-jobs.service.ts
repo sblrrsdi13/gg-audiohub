@@ -8,6 +8,9 @@ import { AudioSource, AudioFormat, ModerationStatus } from '../../generated/pris
 import ytDlp from 'yt-dlp-exec';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import * as fs from 'fs/promises';
+import * as path from 'path';
+import * as os from 'os';
 import axios from 'axios';
 
 const execFileAsync = promisify(execFile);
@@ -25,13 +28,21 @@ export class AudioJobsService {
 
   async getUrlInfo(url: string) {
     try {
-      const { stdout } = await execFileAsync('yt-dlp', [
+      const args = [
         url,
         '--dump-single-json',
         '--no-warnings',
         '--extractor-args',
         'youtube:player_client=android,web'
-      ]);
+      ];
+      
+      if (process.env.YOUTUBE_COOKIES) {
+        const cookiePath = path.join(os.tmpdir(), 'yt-cookies.txt');
+        await fs.writeFile(cookiePath, process.env.YOUTUBE_COOKIES.replace(/\\n/g, '\n'));
+        args.push('--cookies', cookiePath);
+      }
+
+      const { stdout } = await execFileAsync('yt-dlp', args);
       const info = JSON.parse(stdout);
       return {
         title: info.title,
