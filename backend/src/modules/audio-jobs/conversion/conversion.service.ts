@@ -8,6 +8,7 @@ import ytDlp from 'yt-dlp-exec';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 const execFileAsync = promisify(execFile);
+import { fixCookieString } from '../../../utils/cookie-utils';
 import { v4 as uuidv4 } from 'uuid';
 
 ffmpeg.setFfmpegPath(ffmpegInstaller.path);
@@ -53,10 +54,7 @@ export class ConversionService {
 
             if (process.env.YOUTUBE_COOKIES) {
               const cookiePath = path.join(os.tmpdir(), 'yt-cookies.txt');
-              let cookieText = process.env.YOUTUBE_COOKIES.replace(/\\n/g, '\n');
-              if (!cookieText.includes('# Netscape HTTP Cookie File')) {
-                cookieText = '# Netscape HTTP Cookie File\n' + cookieText;
-              }
+              const cookieText = fixCookieString(process.env.YOUTUBE_COOKIES);
               await fs.writeFile(cookiePath, cookieText);
               ytDlpArgs.push('--cookies', cookiePath);
             }

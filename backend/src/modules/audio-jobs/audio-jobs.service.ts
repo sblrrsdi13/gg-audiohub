@@ -12,6 +12,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import * as os from 'os';
 import axios from 'axios';
+import { fixCookieString } from '../../utils/cookie-utils';
 
 const execFileAsync = promisify(execFile);
 
@@ -38,10 +39,7 @@ export class AudioJobsService {
       
       if (process.env.YOUTUBE_COOKIES) {
         const cookiePath = path.join(os.tmpdir(), 'yt-cookies.txt');
-        let cookieText = process.env.YOUTUBE_COOKIES.replace(/\\n/g, '\n');
-        if (!cookieText.includes('# Netscape HTTP Cookie File')) {
-          cookieText = '# Netscape HTTP Cookie File\n' + cookieText;
-        }
+        const cookieText = fixCookieString(process.env.YOUTUBE_COOKIES);
         await fs.writeFile(cookiePath, cookieText);
         args.push('--cookies', cookiePath);
       }
