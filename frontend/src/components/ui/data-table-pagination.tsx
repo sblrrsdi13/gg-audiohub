@@ -37,7 +37,7 @@ export function DataTablePagination({
   const visiblePages = getVisiblePages();
 
   return (
-    <Pagination className="mt-4 justify-end">
+    <Pagination className="mt-4">
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious 
