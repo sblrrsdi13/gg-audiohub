@@ -5,6 +5,9 @@ import * as os from 'os';
 import ffmpeg from 'fluent-ffmpeg';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 import ytDlp from 'yt-dlp-exec';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+const execFileAsync = promisify(execFile);
 import { v4 as uuidv4 } from 'uuid';
 
 ffmpeg.setFfmpegPath(ffmpegInstaller.path);
@@ -38,25 +41,26 @@ export class ConversionService {
         let lastError: any;
         for (let attempt = 1; attempt <= 3; attempt++) {
           try {
-            const ytDlpOptions: any = {
-              extractAudio: true,
-              audioFormat: 'mp3',
-              output: inputPath,
-              noWarnings: true,
-              preferFreeFormats: true,
-              ffmpegLocation: ffmpegInstaller.path,
-              jsRuntimes: 'node', // Enable Node JS runtime for YouTube PoW challenge
-              extractorArgs: 'youtube:player_client=android,web', // Base bypass
-            };
+            const ytDlpArgs = [
+              params.sourceUrl,
+              '-x', // extract audio
+              '--audio-format', 'mp3',
+              '-o', inputPath,
+              '--no-warnings',
+              '--prefer-free-formats',
+              '--ffmpeg-location', ffmpegInstaller.path
+            ];
 
             // Progressive fallback strategies for bypassing 403 errors
-            if (attempt === 2) {
-              ytDlpOptions.extractorArgs = "youtube:player_client=tv,web";
+            if (attempt === 1) {
+              ytDlpArgs.push('--extractor-args', 'youtube:player_client=android,web');
+            } else if (attempt === 2) {
+              ytDlpArgs.push('--extractor-args', 'youtube:player_client=tv,web');
             } else if (attempt === 3) {
-              ytDlpOptions.extractorArgs = "youtube:player_client=ios";
+              ytDlpArgs.push('--extractor-args', 'youtube:player_client=ios');
             }
 
-            await ytDlp(params.sourceUrl, ytDlpOptions);
+            await execFileAsync('yt-dlp', ytDlpArgs);
             downloadSuccess = true;
             break;
           } catch (e: any) {

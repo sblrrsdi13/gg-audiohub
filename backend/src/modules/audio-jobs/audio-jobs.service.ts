@@ -6,7 +6,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAudioJobInput } from './audio-jobs.schema';
 import { AudioSource, AudioFormat, ModerationStatus } from '../../generated/prisma/client';
 import ytDlp from 'yt-dlp-exec';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import axios from 'axios';
+
+const execFileAsync = promisify(execFile);
 
 import { CryptoService } from '../../crypto/crypto.service';
 
@@ -21,12 +25,14 @@ export class AudioJobsService {
 
   async getUrlInfo(url: string) {
     try {
-      const info: any = await ytDlp(url, {
-        dumpSingleJson: true,
-        noWarnings: true,
-        // Bypass YouTube Bot Check
-        extractorArgs: 'youtube:player_client=android,web',
-      } as any);
+      const { stdout } = await execFileAsync('yt-dlp', [
+        url,
+        '--dump-single-json',
+        '--no-warnings',
+        '--extractor-args',
+        'youtube:player_client=android,web'
+      ]);
+      const info = JSON.parse(stdout);
       return {
         title: info.title,
         duration: info.duration,
@@ -34,7 +40,8 @@ export class AudioJobsService {
         uploader: info.uploader
       };
     } catch (e: any) {
-      throw new BadRequestException('V2 Failed to fetch URL info: ' + e.message);
+      console.error('[YTDLP-URL-INFO-ERROR]', e.message);
+      throw new BadRequestException('V3 Failed to fetch URL info: ' + e.message);
     }
   }
 
