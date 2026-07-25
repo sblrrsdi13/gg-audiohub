@@ -26,11 +26,6 @@ const queues = Object.values(QUEUE_NAMES).map((name) =>
       removeOnComplete: { age: 24 * 3_600, count: 1_000 },
       removeOnFail: { age: 7 * 24 * 3_600 },
     },
-    // Optimasi agar BullMQ tidak terlalu agresif mengecek Redis:
-    settings: {
-      stalledInterval: 300000, // Cek stalled job setiap 5 menit saja (default 30 detik)
-      maxStalledCount: 1,
-    }
   }),
 );
 

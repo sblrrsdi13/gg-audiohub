@@ -7,7 +7,10 @@ import { QUEUE_NAMES } from './queue.constants';
  * Reference processor — the pattern every worker follows:
  * job data in, side effects via services, status written back to Postgres.
  */
-@Processor(QUEUE_NAMES.CLEANUP)
+@Processor(QUEUE_NAMES.CLEANUP, {
+  stalledInterval: 300000,
+  maxStalledCount: 1,
+})
 export class CleanupProcessor extends WorkerHost {
   private readonly logger = new Logger(CleanupProcessor.name);
 

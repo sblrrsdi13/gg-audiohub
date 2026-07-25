@@ -7,7 +7,10 @@ import { RobloxUploadService } from './roblox-upload/roblox-upload.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { JobStatus, ModerationStatus } from '../../generated/prisma/client';
 
-@Processor(QUEUE_NAMES.AUDIO_CONVERSION)
+@Processor(QUEUE_NAMES.AUDIO_CONVERSION, {
+  stalledInterval: 300000, // Cek stalled job setiap 5 menit saja
+  maxStalledCount: 1,
+})
 export class AudioProcessorWorker extends WorkerHost {
   private readonly logger = new Logger(AudioProcessorWorker.name);
 
