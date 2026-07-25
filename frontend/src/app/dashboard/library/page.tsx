@@ -4,12 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Copy, Check, Headphones, Music, FileAudio, ExternalLink, Library, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { DEFAULT_FORMAT_TEMPLATE } from "@/app/dashboard/settings/preferences/page";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 
 interface Job {
   id: string;
@@ -55,6 +56,13 @@ export default function LibraryPage() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  // Reset page to 1 when searching
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -76,23 +84,20 @@ export default function LibraryPage() {
 
   // Filter ONLY completed and approved audio + search query
   const libraryItems = (jobs || [])
-    .filter(
-      job => job.status === "COMPLETED" && job.robloxStatus === "APPROVED" && job.assetId
-    )
-    .filter(job => {
-      if (!searchQuery) return true;
-      const lowerQuery = searchQuery.toLowerCase();
-      const accountLabel = job.robloxAccountLabel || "";
-      const accountUsername = job.robloxAccountUsername || "";
-      const accountDisplayName = job.robloxAccountDisplayName || "";
-      return (
-        job.filename.toLowerCase().includes(lowerQuery) ||
-        accountLabel.toLowerCase().includes(lowerQuery) ||
-        accountUsername.toLowerCase().includes(lowerQuery) ||
-        accountDisplayName.toLowerCase().includes(lowerQuery) ||
-        job.assetId.includes(searchQuery)
-      );
-    });
+    .filter((job) => {
+      const matchesStatus = job.status === "COMPLETED" && job.robloxStatus === "APPROVED" && job.assetId;
+      const matchesSearch = !searchQuery || 
+                            job.filename?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            job.assetId?.includes(searchQuery) ||
+                            (job.robloxAccountLabel || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            (job.robloxAccountUsername || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            (job.robloxAccountDisplayName || "").toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesStatus && matchesSearch;
+    })
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const totalItems = libraryItems.length;
+  const paginatedItems = libraryItems.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div className="space-y-6 pb-20 pt-2">
@@ -146,7 +151,7 @@ export default function LibraryPage() {
                     </td>
                   </tr>
                 ) : (
-                  libraryItems.map((item, index) => (
+                  paginatedItems.map((item) => (
                     <tr key={item.id} className="group hover:bg-white/[0.02] transition-colors bg-[#0f1115]">
                       <td className="px-6 py-5">
                         <span className="font-medium text-gray-200 truncate max-w-[200px] md:max-w-[300px] block" title={item.filename}>
@@ -205,6 +210,15 @@ export default function LibraryPage() {
           </div>
         </CardContent>
       </Card>
+
+      {libraryItems.length > 0 && (
+        <DataTablePagination 
+          totalItems={totalItems} 
+          itemsPerPage={itemsPerPage} 
+          currentPage={currentPage} 
+          setCurrentPage={setCurrentPage} 
+        />
+      )}
     </div>
   );
 }

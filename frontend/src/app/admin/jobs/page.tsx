@@ -7,8 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Activity, CheckCircle2, AlertCircle, Loader2, ChevronLeft, ChevronRight, Clock, Music,
+  Activity, CheckCircle2, AlertCircle, Loader2, Clock, Music,
 } from "lucide-react";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import {
   Select,
   SelectContent,
@@ -74,7 +75,7 @@ export default function AdminJobsPage() {
     queryFn: () => {
       const params = new URLSearchParams();
       params.set("page", String(page));
-      params.set("limit", "15");
+      params.set("limit", "10");
       if (statusFilter !== "all") params.set("status", statusFilter);
       return apiFetch(`/admin/jobs?${params.toString()}`);
     },
@@ -191,17 +192,19 @@ export default function AdminJobsPage() {
           </div>
 
           {data && data.totalPages > 1 && (
-            <div className="flex items-center justify-between p-4 border-t border-border/30">
-              <p className="text-sm text-muted-foreground">
-                Showing {((data.page - 1) * data.limit) + 1} - {Math.min(data.page * data.limit, data.total)} of {data.total}
-              </p>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                  <ChevronLeft className="h-4 w-4 mr-1" /> Previous
-                </Button>
-                <Button variant="outline" size="sm" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>
-                  Next <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
+            <div className="p-4 border-t border-border/30">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-sm text-muted-foreground order-2 sm:order-1">
+                  Showing {((data.page - 1) * data.limit) + 1} - {Math.min(data.page * data.limit, data.total)} of {data.total}
+                </p>
+                <div className="order-1 sm:order-2 w-full sm:w-auto flex justify-center sm:justify-end">
+                  <DataTablePagination 
+                    totalItems={data.total}
+                    itemsPerPage={data.limit}
+                    currentPage={page}
+                    setCurrentPage={setPage}
+                  />
+                </div>
               </div>
             </div>
           )}

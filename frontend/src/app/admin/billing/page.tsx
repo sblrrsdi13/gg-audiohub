@@ -9,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import {
-  CreditCard, Loader2, ChevronLeft, ChevronRight, Download, Search, CheckCircle2, AlertCircle, Clock
+  CreditCard, Loader2, Download, Search, CheckCircle2, AlertCircle, Clock
 } from "lucide-react";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { formatDistanceToNow, format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 
@@ -43,12 +44,12 @@ export default function AdminBillingPage() {
 
   const { data: paymentsData, isLoading: paymentsLoading } = useQuery<{ payments: PaymentItem[], total: number, page: number, limit: number, totalPages: number }>({
     queryKey: ["admin-payments", paymentsPage],
-    queryFn: () => apiFetch(`/admin/payments?page=${paymentsPage}&limit=15`),
+    queryFn: () => apiFetch(`/admin/payments?page=${paymentsPage}&limit=10`),
   });
 
   const { data: subsData, isLoading: subsLoading } = useQuery<{ subscriptions: SubscriptionItem[], total: number, page: number, limit: number, totalPages: number }>({
     queryKey: ["admin-subscriptions", subsPage],
-    queryFn: () => apiFetch(`/admin/subscriptions?page=${subsPage}&limit=15`),
+    queryFn: () => apiFetch(`/admin/subscriptions?page=${subsPage}&limit=10`),
   });
 
   const getStatusBadge = (status: string) => {
@@ -157,17 +158,19 @@ export default function AdminBillingPage() {
               </div>
               
               {subsData && subsData.totalPages > 1 && (
-                <div className="flex items-center justify-between p-4 border-t border-border/30">
-                  <p className="text-sm text-muted-foreground">
-                    Showing {((subsData.page - 1) * subsData.limit) + 1} - {Math.min(subsData.page * subsData.limit, subsData.total)} of {subsData.total}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" disabled={subsPage <= 1} onClick={() => setSubsPage(subsPage - 1)}>
-                      <ChevronLeft className="h-4 w-4 mr-1" /> Prev
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={subsPage >= subsData.totalPages} onClick={() => setSubsPage(subsPage + 1)}>
-                      Next <ChevronRight className="h-4 w-4 ml-1" />
-                    </Button>
+                <div className="p-4 border-t border-border/30">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p className="text-sm text-muted-foreground order-2 sm:order-1">
+                      Showing {((subsData.page - 1) * subsData.limit) + 1} - {Math.min(subsData.page * subsData.limit, subsData.total)} of {subsData.total}
+                    </p>
+                    <div className="order-1 sm:order-2 w-full sm:w-auto flex justify-center sm:justify-end">
+                      <DataTablePagination 
+                        totalItems={subsData.total}
+                        itemsPerPage={subsData.limit}
+                        currentPage={subsPage}
+                        setCurrentPage={setSubsPage}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
@@ -233,17 +236,19 @@ export default function AdminBillingPage() {
               </div>
               
               {paymentsData && paymentsData.totalPages > 1 && (
-                <div className="flex items-center justify-between p-4 border-t border-border/30">
-                  <p className="text-sm text-muted-foreground">
-                    Showing {((paymentsData.page - 1) * paymentsData.limit) + 1} - {Math.min(paymentsData.page * paymentsData.limit, paymentsData.total)} of {paymentsData.total}
-                  </p>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" disabled={paymentsPage <= 1} onClick={() => setPaymentsPage(paymentsPage - 1)}>
-                      <ChevronLeft className="h-4 w-4 mr-1" /> Prev
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={paymentsPage >= paymentsData.totalPages} onClick={() => setPaymentsPage(paymentsPage + 1)}>
-                      Next <ChevronRight className="h-4 w-4 ml-1" />
-                    </Button>
+                <div className="p-4 border-t border-border/30">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p className="text-sm text-muted-foreground order-2 sm:order-1">
+                      Showing {((paymentsData.page - 1) * paymentsData.limit) + 1} - {Math.min(paymentsData.page * paymentsData.limit, paymentsData.total)} of {paymentsData.total}
+                    </p>
+                    <div className="order-1 sm:order-2 w-full sm:w-auto flex justify-center sm:justify-end">
+                      <DataTablePagination 
+                        totalItems={paymentsData.total}
+                        itemsPerPage={paymentsData.limit}
+                        currentPage={paymentsPage}
+                        setCurrentPage={setPaymentsPage}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
