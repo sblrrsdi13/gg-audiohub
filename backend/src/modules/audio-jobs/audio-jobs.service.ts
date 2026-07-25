@@ -24,6 +24,8 @@ export class AudioJobsService {
       const info: any = await ytDlp(url, {
         dumpSingleJson: true,
         noWarnings: true,
+        // Bypass YouTube Bot Check
+        client: 'ANDROID', 
       } as any);
       return {
         title: info.title,
