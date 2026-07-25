@@ -46,7 +46,7 @@ export class ConversionService {
               preferFreeFormats: true,
               ffmpegLocation: ffmpegInstaller.path,
               jsRuntimes: 'node', // Enable Node JS runtime for YouTube PoW challenge
-              client: 'ANDROID', // Bypass YouTube Bot Check
+              extractorArgs: 'youtube:player_client=android,web', // Base bypass
             };
 
             // Progressive fallback strategies for bypassing 403 errors

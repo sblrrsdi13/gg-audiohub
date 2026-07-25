@@ -25,7 +25,7 @@ export class AudioJobsService {
         dumpSingleJson: true,
         noWarnings: true,
         // Bypass YouTube Bot Check
-        client: 'ANDROID', 
+        extractorArgs: 'youtube:player_client=android,web',
       } as any);
       return {
         title: info.title,
