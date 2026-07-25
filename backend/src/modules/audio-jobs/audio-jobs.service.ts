@@ -38,7 +38,11 @@ export class AudioJobsService {
       
       if (process.env.YOUTUBE_COOKIES) {
         const cookiePath = path.join(os.tmpdir(), 'yt-cookies.txt');
-        await fs.writeFile(cookiePath, process.env.YOUTUBE_COOKIES.replace(/\\n/g, '\n'));
+        let cookieText = process.env.YOUTUBE_COOKIES.replace(/\\n/g, '\n');
+        if (!cookieText.includes('# Netscape HTTP Cookie File')) {
+          cookieText = '# Netscape HTTP Cookie File\n' + cookieText;
+        }
+        await fs.writeFile(cookiePath, cookieText);
         args.push('--cookies', cookiePath);
       }
 
