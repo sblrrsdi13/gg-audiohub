@@ -52,7 +52,7 @@ export function useAudioJobs() {
   const getJobs = useQuery({
     queryKey: ['audio-jobs'],
     queryFn: () => apiFetch<any[]>('/audio-jobs'),
-    refetchInterval: 5000,
+    refetchInterval: 30000, // Diubah dari 5000 ke 30000 (30 detik) agar tidak membanjiri request
   });
 
   const getUrlInfo = useMutation({
