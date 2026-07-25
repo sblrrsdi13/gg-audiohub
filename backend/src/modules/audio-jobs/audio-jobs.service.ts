@@ -34,7 +34,7 @@ export class AudioJobsService {
         uploader: info.uploader
       };
     } catch (e: any) {
-      throw new BadRequestException('Failed to fetch URL info: ' + e.message);
+      throw new BadRequestException('V2 Failed to fetch URL info: ' + e.message);
     }
   }
 
