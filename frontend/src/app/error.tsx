@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RefreshCw, Home, Terminal, ChevronDown, ChevronUp } from "lucide-react";
+import { Terminal, ChevronDown, ChevronUp } from "lucide-react";
 
 export default function ErrorPage({
   error,
@@ -18,54 +18,33 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#0D0E12] text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative select-none font-sans">
-      {/* Subtle Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-rose-500/5 rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Main Centered Card */}
-      <div className="w-full max-w-lg bg-[#16181E] border border-[#272A34] rounded-3xl p-8 sm:p-12 shadow-2xl relative z-10 flex flex-col items-center text-center">
+    <div className="min-h-screen bg-[#111216] text-white flex flex-col items-center justify-center p-6 text-center select-none relative font-sans">
+      
+      {/* Centered Content - Direct on Page (No Card) */}
+      <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
-        {/* 500 with Lightning Illustration */}
-        <div className="mb-6 relative flex items-center justify-center">
-          <svg
-            viewBox="0 0 240 120"
-            className="w-52 sm:w-60 h-auto drop-shadow-[0_10px_25px_rgba(225,29,72,0.3)]"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Number 5 Left */}
-            <path
-              d="M14 20 H56 V38 H32 V48 H46 C54 48 58 54 58 62 V72 C58 80 52 86 44 86 H14 V68 H40 V62 H14 Z"
-              fill="#E11D48"
-            />
-
-            {/* Center 0 with Lightning Bolt */}
-            <g transform="translate(85, 14)">
-              <rect x="0" y="2" width="70" height="80" rx="35" fill="#E11D48" />
-              <rect x="18" y="20" width="34" height="44" rx="17" fill="#16181E" />
-              {/* Lightning Bolt */}
-              <path
-                d="M38 24 L26 44 H36 L30 60 L46 38 H34 Z"
-                fill="#FFFFFF"
-                className="animate-pulse"
-              />
-            </g>
-
-            {/* Right 0 */}
-            <g transform="translate(155, 14)">
-              <rect x="0" y="2" width="70" height="80" rx="35" fill="#E11D48" />
-              <rect x="18" y="20" width="34" height="44" rx="17" fill="#16181E" />
-            </g>
-          </svg>
+        {/* 500 in Montserrat ExtraBold with Lightning */}
+        <div className="flex items-center justify-center font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-normal leading-none select-none relative mb-2">
+          <span>5</span>
+          <span className="relative inline-flex items-center justify-center mx-1">
+            <span>0</span>
+            {/* Lightning Bolt inside first 0 */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <svg viewBox="0 0 32 32" className="w-8 h-8 sm:w-10 sm:h-10 animate-pulse" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 4 L8 18 H16 L12 28 L24 14 H16 Z" fill="#FFFFFF" />
+              </svg>
+            </div>
+          </span>
+          <span>0</span>
         </div>
 
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+        {/* Title in Montserrat ExtraBold */}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 font-[family-name:var(--font-montserrat)]">
           Internal Server Error
         </h1>
 
         {/* Subtitle */}
-        <p className="text-gray-400 text-sm max-w-sm leading-relaxed mb-6">
+        <p className="text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed mb-4">
           Something unexpected occurred on our end. You can{" "}
           <button
             onClick={() => reset()}
@@ -76,52 +55,33 @@ export default function ErrorPage({
           , or head over to{" "}
           <Link
             href="/"
-            className="text-rose-500 hover:text-rose-400 font-semibold underline underline-offset-2"
+            className="text-[#E11D48] hover:underline font-semibold"
           >
             Home
           </Link>
         </p>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full mb-4">
-          <button
-            onClick={() => reset()}
-            className="w-full sm:w-auto h-10 px-5 rounded-xl border border-gray-700 bg-[#1D2028] text-gray-200 hover:border-white hover:text-white transition-all flex items-center justify-center gap-2 text-sm font-medium cursor-pointer"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>Try Again</span>
-          </button>
-
-          <Link
-            href="/"
-            className="w-full sm:w-auto h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition-all flex items-center justify-center gap-2 text-sm font-semibold shadow-lg shadow-rose-600/20 cursor-pointer"
-          >
-            <Home className="w-4 h-4" />
-            <span>Head to Home</span>
-          </Link>
-        </div>
-
         {/* Technical Error Toggle */}
-        <div className="w-full pt-4 border-t border-[#232630]">
+        <div className="w-full pt-4 text-center">
           <button
             onClick={() => setShowDetails(!showDetails)}
-            className="text-xs text-gray-400 hover:text-gray-300 flex items-center justify-center gap-1.5 mx-auto transition-colors cursor-pointer"
+            className="text-xs text-gray-500 hover:text-gray-300 flex items-center justify-center gap-1 mx-auto transition-colors cursor-pointer"
           >
-            <Terminal className="h-3.5 w-3.5" />
-            <span>Detail Diagnostik Sistem</span>
+            <Terminal className="h-3 w-3" />
+            <span>Detail Error</span>
             {showDetails ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
 
           {showDetails && (
-            <div className="mt-3 p-3 rounded-xl bg-[#111216] border border-[#272A34] text-left text-xs font-mono text-gray-400 break-all space-y-1">
+            <div className="mt-3 p-3 rounded-xl bg-[#171920] border border-gray-800 text-left text-xs font-mono text-gray-400 break-all space-y-1">
               <div>
-                <span className="text-gray-400">Pesan: </span>
-                <span className="text-rose-400">{error.message || "Unknown error exception"}</span>
+                <span className="text-gray-500">Pesan: </span>
+                <span className="text-rose-400">{error.message || "Unknown error"}</span>
               </div>
               {error.digest && (
                 <div>
-                  <span className="text-gray-400">Digest: </span>
-                  <span className="text-gray-200">{error.digest}</span>
+                  <span className="text-gray-500">Digest: </span>
+                  <span className="text-gray-300">{error.digest}</span>
                 </div>
               )}
             </div>
@@ -131,7 +91,7 @@ export default function ErrorPage({
       </div>
 
       {/* Footer Branding */}
-      <footer className="mt-8 text-center text-xs text-gray-400/60" suppressHydrationWarning>
+      <footer className="mt-auto pt-6 text-center text-xs text-gray-600" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>

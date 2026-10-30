@@ -2,76 +2,58 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Home } from "lucide-react";
 
 export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#0D0E12] text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative select-none font-sans">
-      {/* Subtle Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-500/5 rounded-full blur-[140px] pointer-events-none" />
-
-      {/* Main Centered Card */}
-      <div className="w-full max-w-lg bg-[#16181E] border border-[#272A34] rounded-3xl p-8 sm:p-12 shadow-2xl relative z-10 flex flex-col items-center text-center">
+    <div className="min-h-screen bg-[#111216] text-white flex flex-col items-center justify-center p-6 text-center select-none relative font-sans">
+      
+      {/* Centered Content - Direct on Page (No Card) */}
+      <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
-        {/* 404 with Ghost Vector Illustration */}
-        <div className="mb-6 relative flex items-center justify-center">
-          <svg
-            viewBox="0 0 240 120"
-            className="w-52 sm:w-60 h-auto drop-shadow-[0_10px_25px_rgba(225,29,72,0.3)]"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Number 4 Left */}
-            <path
-              d="M44 20 V64 H14 V48 L32 20 Z M44 64 V96 H30 V78 H4 V58 L34 16 H44 V20 Z"
-              fill="#E11D48"
-            />
-
-            {/* Number 0 Center Outer */}
-            <rect x="85" y="16" width="70" height="80" rx="35" fill="#E11D48" />
-            {/* Number 0 Center Inner Hole */}
-            <rect x="103" y="34" width="34" height="44" rx="17" fill="#16181E" />
-
-            {/* Ghost Peeking from inside the 0 */}
-            <g className="animate-bounce" style={{ animationDuration: "2.8s" }}>
-              {/* Ghost Body */}
-              <path
-                d="M102 46 C102 24 138 24 138 46 C138 58 135 68 133 70 C131 72 128 68 125 70 C122 72 118 68 115 70 C112 72 109 68 107 70 C105 68 102 58 102 46 Z"
-                fill="#FFFFFF"
-              />
-              {/* Ghost Left Arm */}
-              <path d="M102 48 Q94 42 96 36 Q100 36 104 44 Z" fill="#FFFFFF" />
-              {/* Ghost Right Arm */}
-              <path d="M138 48 Q146 42 144 36 Q140 36 136 44 Z" fill="#FFFFFF" />
-              {/* Ghost Eyes */}
-              <ellipse cx="114" cy="38" rx="2.5" ry="3.5" fill="#111216" />
-              <ellipse cx="126" cy="38" rx="2.5" ry="3.5" fill="#111216" />
-              {/* Eye Highlights */}
-              <circle cx="115" cy="37" r="0.8" fill="#FFFFFF" />
-              <circle cx="127" cy="37" r="0.8" fill="#FFFFFF" />
-              {/* Ghost Mouth (Cute little 'o') */}
-              <ellipse cx="120" cy="46" rx="2" ry="3" fill="#111216" />
-            </g>
-
-            {/* Number 4 Right */}
-            <g transform="translate(142, 0)">
-              <path
-                d="M44 20 V64 H14 V48 L32 20 Z M44 64 V96 H30 V78 H4 V58 L34 16 H44 V20 Z"
-                fill="#E11D48"
-              />
-            </g>
-          </svg>
+        {/* 404 in Montserrat ExtraBold with Floating Ghost */}
+        <div className="flex items-center justify-center font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-normal leading-none select-none relative mb-2">
+          <span>4</span>
+          <span className="relative inline-flex items-center justify-center mx-1">
+            <span>0</span>
+            {/* Cute Ghost Peeking from inside the 0 */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none -translate-y-3 sm:-translate-y-4">
+              <svg
+                viewBox="0 0 50 60"
+                className="w-12 h-14 sm:w-16 sm:h-20 animate-bounce"
+                style={{ animationDuration: "3s" }}
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {/* Ghost Body */}
+                <path
+                  d="M12 25 C12 10 38 10 38 25 C38 38 35 46 33 48 C31 50 28 47 25 49 C22 51 19 47 16 49 C14 47 12 38 12 25 Z"
+                  fill="#FFFFFF"
+                />
+                {/* Ghost Arms */}
+                <path d="M12 28 Q4 22 7 17 Q11 17 14 24 Z" fill="#FFFFFF" />
+                <path d="M38 28 Q46 22 43 17 Q39 17 36 24 Z" fill="#FFFFFF" />
+                {/* Ghost Eyes */}
+                <ellipse cx="21" cy="22" rx="2" ry="3" fill="#111216" />
+                <ellipse cx="29" cy="22" rx="2" ry="3" fill="#111216" />
+                <circle cx="22" cy="21" r="0.6" fill="#FFFFFF" />
+                <circle cx="30" cy="21" r="0.6" fill="#FFFFFF" />
+                {/* Ghost Mouth */}
+                <ellipse cx="25" cy="29" rx="1.5" ry="2.2" fill="#111216" />
+              </svg>
+            </div>
+          </span>
+          <span>4</span>
         </div>
 
-        {/* Title */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+        {/* Title in Montserrat ExtraBold */}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 font-[family-name:var(--font-montserrat)]">
           Page not found
         </h1>
 
         {/* Subtitle */}
-        <p className="text-gray-400 text-sm max-w-sm leading-relaxed mb-8">
+        <p className="text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed">
           The Page you are looking for doesn&apos;t exist or an other error occurred.{" "}
           <button
             onClick={() => router.back()}
@@ -82,35 +64,16 @@ export default function NotFound() {
           , or head over to{" "}
           <Link
             href="/"
-            className="text-rose-500 hover:text-rose-400 font-semibold underline underline-offset-2"
+            className="text-[#E11D48] hover:underline font-semibold"
           >
             Home
           </Link>
         </p>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
-          <button
-            onClick={() => router.back()}
-            className="w-full sm:w-auto h-10 px-5 rounded-xl border border-gray-700 bg-[#1D2028] text-gray-200 hover:border-white hover:text-white transition-all flex items-center justify-center gap-2 text-sm font-medium cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Go Back</span>
-          </button>
-
-          <Link
-            href="/"
-            className="w-full sm:w-auto h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition-all flex items-center justify-center gap-2 text-sm font-semibold shadow-lg shadow-rose-600/20 cursor-pointer"
-          >
-            <Home className="w-4 h-4" />
-            <span>Head to Home</span>
-          </Link>
-        </div>
-
       </div>
 
       {/* Footer Branding */}
-      <footer className="mt-8 text-center text-xs text-gray-400/60" suppressHydrationWarning>
+      <footer className="mt-auto pt-6 text-center text-xs text-gray-600" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>
