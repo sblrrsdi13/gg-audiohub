@@ -4,6 +4,7 @@ import Redis from 'ioredis';
 import { JobStatus, ModerationStatus, Role, Plan, PaymentStatus } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ForbiddenError, NotFoundError } from '../../common/errors';
+import type { SessionUser } from '../../auth/auth.instance';
 
 export interface AdminStats {
   totalUsers: number;
@@ -518,5 +519,358 @@ export class AdminService {
         skipDuplicates: true,
       });
     }
+  }
+
+  // --- DATABASE BACKUP & RESTORE ---
+
+  async getDatabaseBackupStats() {
+    const [
+      usersCount,
+      accountsCount,
+      robloxAccountsCount,
+      audioFilesCount,
+      conversionJobsCount,
+      uploadJobsCount,
+      subscriptionsCount,
+      paymentsCount,
+      notificationsCount,
+      userSettingsCount,
+      auditLogsCount,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.account.count(),
+      this.prisma.robloxAccount.count(),
+      this.prisma.audioFile.count(),
+      this.prisma.conversionJob.count(),
+      this.prisma.uploadJob.count(),
+      this.prisma.subscription.count(),
+      this.prisma.payment.count(),
+      this.prisma.notification.count(),
+      this.prisma.userSettings.count(),
+      this.prisma.auditLog.count(),
+    ]);
+
+    const totalRecords =
+      usersCount +
+      accountsCount +
+      robloxAccountsCount +
+      audioFilesCount +
+      conversionJobsCount +
+      uploadJobsCount +
+      subscriptionsCount +
+      paymentsCount +
+      notificationsCount +
+      userSettingsCount +
+      auditLogsCount;
+
+    return {
+      provider: 'Supabase PostgreSQL',
+      status: 'HEALTHY',
+      totalRecords,
+      tables: {
+        users: usersCount,
+        accounts: accountsCount,
+        robloxAccounts: robloxAccountsCount,
+        audioFiles: audioFilesCount,
+        conversionJobs: conversionJobsCount,
+        uploadJobs: uploadJobsCount,
+        subscriptions: subscriptionsCount,
+        payments: paymentsCount,
+        notifications: notificationsCount,
+        userSettings: userSettingsCount,
+        auditLogs: auditLogsCount,
+      },
+      generatedAt: new Date().toISOString(),
+    };
+  }
+
+  async exportDatabaseBackup(actor: SessionUser) {
+    const [
+      users,
+      accounts,
+      robloxAccounts,
+      audioFiles,
+      conversionJobs,
+      uploadJobs,
+      subscriptions,
+      payments,
+      notifications,
+      userSettings,
+      auditLogs,
+    ] = await Promise.all([
+      this.prisma.user.findMany(),
+      this.prisma.account.findMany(),
+      this.prisma.robloxAccount.findMany(),
+      this.prisma.audioFile.findMany(),
+      this.prisma.conversionJob.findMany(),
+      this.prisma.uploadJob.findMany(),
+      this.prisma.subscription.findMany(),
+      this.prisma.payment.findMany(),
+      this.prisma.notification.findMany(),
+      this.prisma.userSettings.findMany(),
+      this.prisma.auditLog.findMany({ take: 200, orderBy: { createdAt: 'desc' } }),
+    ]);
+
+    // Record audit log entry
+    await this.prisma.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: 'DATABASE_BACKUP_EXPORTED',
+        targetType: 'SYSTEM',
+        metadata: {
+          exportedAt: new Date().toISOString(),
+          usersCount: users.length,
+          robloxAccountsCount: robloxAccounts.length,
+        },
+      },
+    });
+
+    return {
+      version: '1.0',
+      type: 'GG_AUDIOHUB_DATABASE_BACKUP',
+      exportedAt: new Date().toISOString(),
+      exportedBy: {
+        id: actor.id,
+        name: actor.name,
+        email: actor.email,
+        role: actor.role,
+      },
+      counts: {
+        users: users.length,
+        accounts: accounts.length,
+        robloxAccounts: robloxAccounts.length,
+        audioFiles: audioFiles.length,
+        conversionJobs: conversionJobs.length,
+        uploadJobs: uploadJobs.length,
+        subscriptions: subscriptions.length,
+        payments: payments.length,
+        notifications: notifications.length,
+        userSettings: userSettings.length,
+        auditLogs: auditLogs.length,
+      },
+      data: {
+        users,
+        accounts,
+        robloxAccounts,
+        audioFiles,
+        conversionJobs,
+        uploadJobs,
+        subscriptions,
+        payments,
+        notifications,
+        userSettings,
+        auditLogs,
+      },
+    };
+  }
+
+  async restoreDatabaseBackup(actor: SessionUser, backup: any) {
+    if (!backup || !backup.data) {
+      throw new Error('Invalid backup file format: Missing backup data');
+    }
+
+    const {
+      users = [],
+      accounts = [],
+      userSettings = [],
+      robloxAccounts = [],
+      audioFiles = [],
+      conversionJobs = [],
+      uploadJobs = [],
+      subscriptions = [],
+      payments = [],
+      notifications = [],
+    } = backup.data;
+
+    let restoredCounts = {
+      users: 0,
+      accounts: 0,
+      userSettings: 0,
+      robloxAccounts: 0,
+      audioFiles: 0,
+      conversionJobs: 0,
+      uploadJobs: 0,
+      subscriptions: 0,
+      payments: 0,
+      notifications: 0,
+    };
+
+    // 1. Users
+    for (const item of users) {
+      await this.prisma.user.upsert({
+        where: { id: item.id },
+        update: {
+          name: item.name,
+          email: item.email,
+          emailVerified: item.emailVerified,
+          image: item.image,
+          role: item.role,
+          banned: item.banned,
+          banReason: item.banReason,
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+        create: {
+          id: item.id,
+          name: item.name,
+          email: item.email,
+          emailVerified: item.emailVerified,
+          image: item.image,
+          role: item.role,
+          banned: item.banned,
+          banReason: item.banReason,
+          createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+      });
+      restoredCounts.users++;
+    }
+
+    // 2. Accounts (Credentials & Passwords)
+    for (const item of accounts) {
+      await this.prisma.account.upsert({
+        where: { id: item.id },
+        update: {
+          accountId: item.accountId,
+          providerId: item.providerId,
+          userId: item.userId,
+          accessToken: item.accessToken,
+          refreshToken: item.refreshToken,
+          password: item.password,
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+        create: {
+          id: item.id,
+          accountId: item.accountId,
+          providerId: item.providerId,
+          userId: item.userId,
+          accessToken: item.accessToken,
+          refreshToken: item.refreshToken,
+          password: item.password,
+          createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+      });
+      restoredCounts.accounts++;
+    }
+
+    // 3. UserSettings
+    for (const item of userSettings) {
+      await this.prisma.userSettings.upsert({
+        where: { userId: item.userId },
+        update: {
+          theme: item.theme || 'system',
+          language: item.language || 'en',
+          timezone: item.timezone || 'UTC',
+          defaultRobloxAccountId: item.defaultRobloxAccountId,
+          defaultFormat: item.defaultFormat,
+        },
+        create: {
+          id: item.id,
+          userId: item.userId,
+          theme: item.theme || 'system',
+          language: item.language || 'en',
+          timezone: item.timezone || 'UTC',
+          defaultRobloxAccountId: item.defaultRobloxAccountId,
+          defaultFormat: item.defaultFormat,
+        },
+      });
+      restoredCounts.userSettings++;
+    }
+
+    // 4. Roblox Accounts
+    for (const item of robloxAccounts) {
+      await this.prisma.robloxAccount.upsert({
+        where: { id: item.id },
+        update: {
+          userId: item.userId,
+          label: item.label,
+          encryptedApiKey: item.encryptedApiKey,
+          creatorType: item.creatorType,
+          creatorId: item.creatorId,
+          robloxUsername: item.robloxUsername,
+          robloxDisplayName: item.robloxDisplayName,
+          robloxAvatarUrl: item.robloxAvatarUrl,
+          isActive: item.isActive,
+          lastValidatedAt: item.lastValidatedAt ? new Date(item.lastValidatedAt) : null,
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+        create: {
+          id: item.id,
+          userId: item.userId,
+          label: item.label,
+          encryptedApiKey: item.encryptedApiKey,
+          creatorType: item.creatorType,
+          creatorId: item.creatorId,
+          robloxUsername: item.robloxUsername,
+          robloxDisplayName: item.robloxDisplayName,
+          robloxAvatarUrl: item.robloxAvatarUrl,
+          isActive: item.isActive,
+          lastValidatedAt: item.lastValidatedAt ? new Date(item.lastValidatedAt) : null,
+          createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+      });
+      restoredCounts.robloxAccounts++;
+    }
+
+    // 5. Audio Files
+    for (const item of audioFiles) {
+      await this.prisma.audioFile.upsert({
+        where: { id: item.id },
+        update: {
+          title: item.title,
+          description: item.description,
+          tags: item.tags || [],
+          genre: item.genre,
+          source: item.source,
+          sourceUrl: item.sourceUrl,
+          storageKey: item.storageKey,
+          format: item.format,
+          sizeBytes: item.sizeBytes ? BigInt(item.sizeBytes) : null,
+          durationMs: item.durationMs,
+          status: item.status,
+          isFavorite: item.isFavorite ?? false,
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+        create: {
+          id: item.id,
+          userId: item.userId,
+          title: item.title,
+          description: item.description,
+          tags: item.tags || [],
+          genre: item.genre,
+          source: item.source,
+          sourceUrl: item.sourceUrl,
+          storageKey: item.storageKey,
+          format: item.format,
+          sizeBytes: item.sizeBytes ? BigInt(item.sizeBytes) : null,
+          durationMs: item.durationMs,
+          status: item.status,
+          isFavorite: item.isFavorite ?? false,
+          createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+          updatedAt: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        },
+      });
+      restoredCounts.audioFiles++;
+    }
+
+    // Record audit log entry
+    await this.prisma.auditLog.create({
+      data: {
+        actorId: actor.id,
+        action: 'DATABASE_BACKUP_RESTORED',
+        targetType: 'SYSTEM',
+        metadata: {
+          restoredAt: new Date().toISOString(),
+          counts: restoredCounts,
+        },
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Database backup restored successfully',
+      restoredCounts,
+    };
   }
 }

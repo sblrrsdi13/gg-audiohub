@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, Activity, CreditCard, Shield, ChevronDown, LogOut, Key, Settings } from "lucide-react";
+import { LayoutDashboard, Users, Activity, CreditCard, Shield, ChevronDown, LogOut, Key, Settings, Database } from "lucide-react";
 
 import {
   Sidebar,
@@ -50,6 +50,11 @@ const adminItems = [
     title: "Billing & Plans",
     url: "/admin/billing",
     icon: CreditCard,
+  },
+  {
+    title: "Database Backup",
+    url: "/admin/backup",
+    icon: Database,
   },
   {
     title: "System Settings",

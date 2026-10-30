@@ -132,4 +132,27 @@ export class AdminController {
   sendBroadcast(@Body() body: { title: string; message: string; channel?: 'IN_APP' | 'EMAIL' | 'DISCORD' }) {
     return this.adminService.sendBroadcast(body.title, body.message, body.channel || 'IN_APP');
   }
+
+  // --- DATABASE BACKUP & RESTORE (SUPER_ADMIN ONLY) ---
+
+  @Get('backup/stats')
+  @Roles(Role.SUPER_ADMIN)
+  getBackupStats() {
+    return this.adminService.getDatabaseBackupStats();
+  }
+
+  @Get('backup/export')
+  @Roles(Role.SUPER_ADMIN)
+  exportBackup(@CurrentUser() actor: SessionUser) {
+    return this.adminService.exportDatabaseBackup(actor);
+  }
+
+  @Post('backup/restore')
+  @Roles(Role.SUPER_ADMIN)
+  restoreBackup(
+    @CurrentUser() actor: SessionUser,
+    @Body() body: { data: any },
+  ) {
+    return this.adminService.restoreDatabaseBackup(actor, body.data);
+  }
 }
