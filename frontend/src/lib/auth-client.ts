@@ -11,6 +11,11 @@ const getBackendUrl = () => {
 
 export const authClient = createAuthClient({
   baseURL: getBackendUrl(),
+  fetchOptions: {
+    headers: {
+      "ngrok-skip-browser-warning": "1",
+    },
+  },
 });
 
 export const {
