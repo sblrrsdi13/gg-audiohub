@@ -31,49 +31,100 @@ export function MaintenanceScreen({
       {/* Centered Content - Direct on Page (No Card) */}
       <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
-        {/* Isometric Traffic Cone & Barrier Illustration */}
+        {/* Exact Vector Illustration from Design */}
         <div className="mb-6 relative flex items-center justify-center">
           <svg
-            viewBox="0 0 160 160"
-            className="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-[0_12px_24px_rgba(225,29,72,0.25)]"
+            viewBox="0 0 42 43"
+            className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_12px_24px_rgba(240,44,70,0.3)]"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            {/* Barrier Stand Behind */}
-            <rect x="26" y="44" width="20" height="66" rx="4" fill="#B91C1C" />
-            <rect x="26" y="54" width="20" height="12" fill="#FFFFFF" />
-            <rect x="26" y="78" width="20" height="12" fill="#FFFFFF" />
-            <rect x="20" y="104" width="32" height="7" rx="3" fill="#7F1D1D" />
-
-            {/* Base Ground Shadow */}
-            <ellipse cx="85" cy="132" rx="45" ry="10" fill="#000000" fillOpacity="0.5" />
-
-            {/* Cone Base */}
-            <path d="M52 118 L118 118 L106 130 L40 130 Z" fill="#DC2626" />
-            <path d="M40 130 L106 130 L106 134 L40 134 Z" fill="#991B1B" />
-
-            {/* Cone Body Bottom Tier */}
-            <path d="M56 118 L64 96 L106 96 L114 118 Z" fill="#EF4444" />
-            {/* Lower White Stripe */}
-            <path d="M64 96 L70 82 L100 82 L106 96 Z" fill="#FFFFFF" />
-            {/* Middle Red Stripe */}
-            <path d="M70 82 L75 68 L95 68 L100 82 Z" fill="#EF4444" />
-            {/* Top White Stripe */}
-            <path d="M75 68 L79 56 L91 56 L95 68 Z" fill="#FFFFFF" />
-            {/* Top Red Tip */}
-            <path d="M79 56 L84 40 Q85 38 86 40 L91 56 Z" fill="#EF4444" />
-
-            {/* Shading Highlights */}
-            <path
-              d="M84 40 L79 56 L75 68 L70 82 L64 96 L56 118 L60 118 L67 96 L72 82 L76 68 L80 56 L84 40 Z"
-              fill="#FFFFFF"
-              fillOpacity="0.25"
-            />
-            <path
-              d="M86 40 L91 56 L95 68 L100 82 L106 96 L114 118 L110 118 L103 96 L98 82 L93 68 L89 56 L86 40 Z"
-              fill="#000000"
-              fillOpacity="0.18"
-            />
+            <g clipPath="url(#clip0_9_2)">
+              <path
+                d="M10 8.5L17 11.4L23.1 28.4L17.8 31.6L12.1 27.3L10 8.5Z"
+                fill="#C52239"
+                strokeWidth="0.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M9.99995 8.5L17 11.4L11.5 31.8L3.19995 27.7L9.99995 8.5Z"
+                fill="#F02C46"
+                strokeWidth="0.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M6.09985 25.8L10.0999 12.2L13.8999 13.9"
+                strokeWidth="0.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M13.3999 28.6L17.1999 16.9L20.4999 28.8L17.7999 30.2L15.9999 24.7L14.4999 29.2L13.3999 28.6Z"
+                fill="#29282B"
+                strokeWidth="0.55"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M11.2 31.7L25.5 25.4L39.7 31.7V34.6L25.5 41L11.2 34.6V31.7Z"
+                fill="#C52239"
+                strokeWidth="0.75"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M11.2 31.7L25.5 25.4L39.7 31.7L25.5 38.2L11.2 31.7Z"
+                fill="#F02C46"
+                strokeWidth="0.75"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M25.5 38.2V41"
+                strokeWidth="0.65"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M23.3999 5.10001C24.9333 4.10001 26.3666 4.10001 27.6999 5.10001L33.7999 30.5C34.6999 34.1 16.9999 34.1 17.6999 30.5L23.3999 5.10001Z"
+                fill="#F02C46"
+                strokeWidth="0.75"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M21.7999 12.3C24.3333 13.2333 26.8666 13.2333 29.4 12.3L30.6 17.3C27.2666 18.5 23.9666 18.5 20.7 17.3L21.7999 12.3Z"
+                fill="white"
+                strokeWidth="0.6"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M19.5999 22.2C23.6666 23.6667 27.7332 23.6667 31.7999 22.2L32.9999 27.3C28.1332 29.1667 23.2666 29.1667 18.3999 27.3L19.5999 22.2Z"
+                fill="white"
+                strokeWidth="0.6"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+              <path
+                d="M23.3999 5.1C23.4999 3.8 27.3999 3.8 27.6999 5.1L27.9999 6.4C27.0999 7.4 23.9999 7.4 23.0999 6.4L23.3999 5.1Z"
+                fill="#29282B"
+                strokeWidth="0.6"
+                strokeLinejoin="round"
+                stroke="#29282B"
+              />
+            </g>
+            <defs>
+              <clipPath id="clip0_9_2">
+                <rect width="42" height="43" fill="white" />
+              </clipPath>
+            </defs>
           </svg>
         </div>
 
