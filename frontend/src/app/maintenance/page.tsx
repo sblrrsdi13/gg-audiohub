@@ -1,13 +1,17 @@
 "use client";
 
 import { MaintenanceScreen } from "@/components/maintenance-screen";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export default function MaintenancePage() {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(false);
-  const [lastChecked, setLastChecked] = useState<Date | null>(new Date());
+  const [lastChecked, setLastChecked] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setLastChecked(new Date());
+  }, []);
 
   const handleRetry = async () => {
     setIsChecking(true);

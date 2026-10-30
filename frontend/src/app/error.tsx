@@ -119,7 +119,7 @@ export default function ErrorPage({
       </main>
 
       {/* Footer */}
-      <footer className="text-center text-xs text-muted-foreground/50 z-10">
+      <footer className="text-center text-xs text-muted-foreground/50 z-10" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. Disaster Recovery Protected.
       </footer>
     </div>

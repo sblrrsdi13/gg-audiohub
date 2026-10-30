@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Wrench, RefreshCw, Server, AlertCircle, WifiOff, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -20,6 +20,11 @@ export function MaintenanceScreen({
   onBypass,
 }: MaintenanceScreenProps) {
   const [retryResult, setRetryResult] = useState<"success" | "failed" | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleManualRetry = async () => {
     setRetryResult(null);
@@ -101,10 +106,10 @@ export function MaintenanceScreen({
             </span>
           </div>
 
-          {lastChecked && (
+          {mounted && lastChecked && (
             <div className="flex items-center justify-between text-muted-foreground">
               <span>Pemeriksaan Terakhir:</span>
-              <span className="text-muted-foreground font-mono">
+              <span className="text-muted-foreground font-mono" suppressHydrationWarning>
                 {lastChecked.toLocaleTimeString()}
               </span>
             </div>
@@ -143,7 +148,7 @@ export function MaintenanceScreen({
       </main>
 
       {/* Footer */}
-      <footer className="text-center text-xs text-muted-foreground/50 z-10">
+      <footer className="text-center text-xs text-muted-foreground/50 z-10" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. Auto-Recovery Enabled.
       </footer>
     </div>

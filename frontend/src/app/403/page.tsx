@@ -81,7 +81,7 @@ export default function ForbiddenPage() {
       </main>
 
       {/* Footer */}
-      <footer className="text-center text-xs text-muted-foreground/50 z-10">
+      <footer className="text-center text-xs text-muted-foreground/50 z-10" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. Role-Based Access Security.
       </footer>
     </div>

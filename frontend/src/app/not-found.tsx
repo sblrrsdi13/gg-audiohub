@@ -97,7 +97,7 @@ export default function NotFound() {
       </main>
 
       {/* Footer */}
-      <footer className="text-center text-xs text-muted-foreground/50 z-10">
+      <footer className="text-center text-xs text-muted-foreground/50 z-10" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All systems operational.
       </footer>
     </div>
