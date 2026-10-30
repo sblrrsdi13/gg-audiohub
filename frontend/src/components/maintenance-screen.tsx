@@ -1,28 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { RefreshCw } from "lucide-react";
 import { FaDiscord, FaGithub, FaTiktok, FaInstagram, FaLinkedin } from "react-icons/fa6";
 
 interface MaintenanceScreenProps {
-  onRetry: () => Promise<boolean>;
-  isChecking: boolean;
-  countdown: number;
-  lastChecked: Date | null;
+  onRetry?: () => Promise<boolean>;
+  isChecking?: boolean;
+  countdown?: number;
+  lastChecked?: Date | null;
 }
 
-export function MaintenanceScreen({
-  onRetry,
-  isChecking,
-  countdown,
-  lastChecked,
-}: MaintenanceScreenProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+export function MaintenanceScreen(_props?: MaintenanceScreenProps) {
   return (
     <div className="min-h-screen bg-[#111216] text-white flex flex-col items-center justify-center p-6 text-center select-none relative font-sans">
       
@@ -137,7 +124,7 @@ export function MaintenanceScreen({
         </p>
 
         {/* Social Media Circular Buttons */}
-        <div className="flex items-center justify-center gap-3 mb-8">
+        <div className="flex items-center justify-center gap-3">
           <a
             href="https://discord.gg/y4EesD87se"
             target="_blank"
@@ -185,36 +172,10 @@ export function MaintenanceScreen({
           </a>
         </div>
 
-        {/* Subtle Status & Reconnect Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-gray-400 pt-3 border-t border-gray-800/60 w-full">
-          <div className="flex items-center gap-2 font-mono">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span>
-              {countdown > 0 ? `Memeriksa otomatis dalam ${countdown}d` : "Memeriksa..."}
-            </span>
-            {mounted && lastChecked && (
-              <span className="text-gray-500 hidden sm:inline" suppressHydrationWarning>
-                ({lastChecked.toLocaleTimeString()})
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onRetry()}
-              disabled={isChecking}
-              className="px-3 py-1 rounded-lg border border-gray-800 bg-[#171920] hover:bg-[#20232D] text-gray-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3 h-3 ${isChecking ? "animate-spin" : ""}`} />
-              <span>{isChecking ? "Memeriksa..." : "Coba Sambungkan"}</span>
-            </button>
-          </div>
-        </div>
-
       </div>
 
       {/* Footer Branding */}
-      <footer className="mt-auto pt-6 text-center text-xs text-gray-600" suppressHydrationWarning>
+      <footer className="mt-auto pt-6 text-center text-xs text-gray-600 font-poppins" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>
