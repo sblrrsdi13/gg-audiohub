@@ -38,13 +38,20 @@ export class AdminController {
   }
 
   @Patch('users/:id/ban')
-  banUser(@Param('id') id: string, @Body('reason') reason: string) {
-    return this.adminService.banUser(id, reason || 'Banned by admin');
+  banUser(
+    @Param('id') id: string,
+    @Body('reason') reason: string,
+    @CurrentUser() actor: SessionUser,
+  ) {
+    return this.adminService.banUser(id, reason || 'Banned by admin', actor);
   }
 
   @Patch('users/:id/unban')
-  unbanUser(@Param('id') id: string) {
-    return this.adminService.unbanUser(id);
+  unbanUser(
+    @Param('id') id: string,
+    @CurrentUser() actor: SessionUser,
+  ) {
+    return this.adminService.unbanUser(id, actor);
   }
 
   @Patch('users/:id/role')
@@ -53,7 +60,7 @@ export class AdminController {
     @Body('role') newRole: Role,
     @CurrentUser() actor: SessionUser,
   ) {
-    return this.adminService.changeUserRole(id, newRole, actor.role as Role);
+    return this.adminService.changeUserRole(id, newRole, actor.role as Role, actor);
   }
 
   @Get('jobs')
@@ -114,8 +121,12 @@ export class AdminController {
   }
 
   @Patch('users/:id/plan')
-  changeUserPlan(@Param('id') id: string, @Body('plan') plan: Plan) {
-    return this.adminService.changeUserPlan(id, plan);
+  changeUserPlan(
+    @Param('id') id: string,
+    @Body('plan') plan: Plan,
+    @CurrentUser() actor: SessionUser,
+  ) {
+    return this.adminService.changeUserPlan(id, plan, actor);
   }
 
   @Get('settings')
@@ -124,13 +135,43 @@ export class AdminController {
   }
 
   @Patch('settings')
-  updateSettings(@Body() body: any) {
-    return this.adminService.updateSettings(body);
+  updateSettings(
+    @Body() body: any,
+    @CurrentUser() actor: SessionUser,
+  ) {
+    return this.adminService.updateSettings(body, actor);
   }
 
   @Post('broadcast')
-  sendBroadcast(@Body() body: { title: string; message: string; channel?: 'IN_APP' | 'EMAIL' | 'DISCORD' }) {
-    return this.adminService.sendBroadcast(body.title, body.message, body.channel || 'IN_APP');
+  sendBroadcast(
+    @Body() body: { title: string; message: string; channel?: 'IN_APP' | 'EMAIL' | 'DISCORD' },
+    @CurrentUser() actor: SessionUser,
+  ) {
+    return this.adminService.sendBroadcast(body.title, body.message, body.channel || 'IN_APP', actor);
+  }
+
+  // --- AUDIT LOGS ---
+
+  @Get('audit')
+  getAuditLogs(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('action') action?: string,
+    @Query('targetType') targetType?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.adminService.getAuditLogs(
+      page ? parseInt(page, 10) : 1,
+      limit ? parseInt(limit, 10) : 20,
+      action,
+      targetType,
+      search,
+    );
+  }
+
+  @Get('audit/stats')
+  getAuditLogStats() {
+    return this.adminService.getAuditLogStats();
   }
 
   // --- DATABASE BACKUP & RESTORE (SUPER_ADMIN ONLY) ---

@@ -190,7 +190,7 @@ export class AdminService {
     };
   }
 
-  async banUser(userId: string, reason: string): Promise<void> {
+  async banUser(userId: string, reason: string, actor?: SessionUser): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundError('User not found');
     if (user.role === Role.SUPER_ADMIN) throw new ForbiddenError('Cannot ban a Super Admin');
@@ -199,16 +199,35 @@ export class AdminService {
       where: { id: userId },
       data: { banned: true, banReason: reason },
     });
+
+    await this.recordAuditLog({
+      actorId: actor?.id,
+      action: 'USER_BANNED',
+      targetType: 'USER',
+      targetId: userId,
+      metadata: { reason, userName: user.name, userEmail: user.email },
+    });
   }
 
-  async unbanUser(userId: string): Promise<void> {
+  async unbanUser(userId: string, actor?: SessionUser): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundError('User not found');
+
     await this.prisma.user.update({
       where: { id: userId },
       data: { banned: false, banReason: null },
     });
+
+    await this.recordAuditLog({
+      actorId: actor?.id,
+      action: 'USER_UNBANNED',
+      targetType: 'USER',
+      targetId: userId,
+      metadata: { userName: user.name, userEmail: user.email },
+    });
   }
 
-  async changeUserRole(userId: string, newRole: Role, actorRole: Role): Promise<void> {
+  async changeUserRole(userId: string, newRole: Role, actorRole: Role, actor?: SessionUser): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundError('User not found');
 
@@ -228,6 +247,14 @@ export class AdminService {
     await this.prisma.user.update({
       where: { id: userId },
       data: { role: newRole },
+    });
+
+    await this.recordAuditLog({
+      actorId: actor?.id,
+      action: 'USER_ROLE_CHANGED',
+      targetType: 'USER',
+      targetId: userId,
+      metadata: { previousRole: user.role, newRole, userName: user.name, userEmail: user.email },
     });
   }
 
@@ -438,7 +465,7 @@ export class AdminService {
     };
   }
 
-  async changeUserPlan(userId: string, plan: Plan): Promise<void> {
+  async changeUserPlan(userId: string, plan: Plan, actor?: SessionUser): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundError('User not found');
 
@@ -466,6 +493,14 @@ export class AdminService {
         },
       });
     }
+
+    await this.recordAuditLog({
+      actorId: actor?.id,
+      action: 'USER_PLAN_CHANGED',
+      targetType: 'USER',
+      targetId: userId,
+      metadata: { plan, userName: user.name, userEmail: user.email },
+    });
   }
 
   // --- SYSTEM SETTINGS ---
@@ -485,17 +520,25 @@ export class AdminService {
     };
   }
 
-  async updateSettings(settings: Partial<AdminSettings>): Promise<AdminSettings> {
+  async updateSettings(settings: Partial<AdminSettings>, actor?: SessionUser): Promise<AdminSettings> {
     const currentSettings = await this.getSettings();
     const newSettings = { ...currentSettings, ...settings };
     
     await this.redis.set('admin:settings', JSON.stringify(newSettings));
+
+    await this.recordAuditLog({
+      actorId: actor?.id,
+      action: 'SETTINGS_UPDATED',
+      targetType: 'SYSTEM',
+      metadata: { changedSettings: settings },
+    });
+
     return newSettings;
   }
 
   // --- BROADCAST NOTIFICATIONS ---
 
-  async sendBroadcast(title: string, body: string, channel: 'IN_APP' | 'EMAIL' | 'DISCORD' = 'IN_APP'): Promise<void> {
+  async sendBroadcast(title: string, body: string, channel: 'IN_APP' | 'EMAIL' | 'DISCORD' = 'IN_APP', actor?: SessionUser): Promise<void> {
     // Fire and forget: send to all users
     // For large user bases, this should be a queue job. Since it's an MVP, we'll do it sequentially in batches or just direct Prisma createMany.
     const users = await this.prisma.user.findMany({ select: { id: true } });
@@ -519,6 +562,134 @@ export class AdminService {
         skipDuplicates: true,
       });
     }
+
+    await this.recordAuditLog({
+      actorId: actor?.id,
+      action: 'BROADCAST_SENT',
+      targetType: 'SYSTEM',
+      metadata: { title, channel, recipientsCount: users.length },
+    });
+  }
+
+  // --- AUDIT LOGS HELPER & RETRIEVAL ---
+
+  async recordAuditLog(params: {
+    actorId?: string;
+    action: string;
+    targetType?: string;
+    targetId?: string;
+    metadata?: Record<string, any>;
+  }): Promise<void> {
+    try {
+      await this.prisma.auditLog.create({
+        data: {
+          actorId: params.actorId,
+          action: params.action,
+          targetType: params.targetType,
+          targetId: params.targetId,
+          metadata: params.metadata || {},
+        },
+      });
+    } catch (err) {
+      console.error('[AuditLog Error]', err);
+    }
+  }
+
+  async getAuditLogs(
+    page = 1,
+    limit = 20,
+    action?: string,
+    targetType?: string,
+    search?: string,
+  ) {
+    const where: any = {};
+
+    if (action && action !== 'ALL') {
+      where.action = action;
+    }
+
+    if (targetType && targetType !== 'ALL') {
+      where.targetType = targetType;
+    }
+
+    if (search && search.trim()) {
+      const q = search.trim();
+      where.OR = [
+        { action: { contains: q, mode: 'insensitive' } },
+        { targetId: { contains: q, mode: 'insensitive' } },
+        { targetType: { contains: q, mode: 'insensitive' } },
+        {
+          actor: {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' } },
+              { email: { contains: q, mode: 'insensitive' } },
+            ],
+          },
+        },
+      ];
+    }
+
+    const [logs, total] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where,
+        include: {
+          actor: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+              image: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.auditLog.count({ where }),
+    ]);
+
+    return {
+      logs,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async getAuditLogStats() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const [totalLogs, todayLogs, securityEvents, backupEvents] = await Promise.all([
+      this.prisma.auditLog.count(),
+      this.prisma.auditLog.count({
+        where: { createdAt: { gte: today } },
+      }),
+      this.prisma.auditLog.count({
+        where: {
+          action: {
+            in: ['USER_BANNED', 'USER_UNBANNED', 'USER_ROLE_CHANGED'],
+          },
+        },
+      }),
+      this.prisma.auditLog.count({
+        where: {
+          action: {
+            in: ['DATABASE_BACKUP_EXPORTED', 'DATABASE_BACKUP_RESTORED'],
+          },
+        },
+      }),
+    ]);
+
+    return {
+      totalLogs,
+      todayLogs,
+      securityEvents,
+      backupEvents,
+    };
   }
 
   // --- DATABASE BACKUP & RESTORE ---
