@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Wrench, RefreshCw, Server, AlertCircle, WifiOff, CheckCircle2, ShieldAlert } from "lucide-react";
+import { Wrench, RefreshCw, Server, AlertCircle, WifiOff, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface MaintenanceScreenProps {
@@ -115,7 +115,7 @@ export function MaintenanceScreen({
         {retryResult === "failed" && (
           <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>Server masih belum merespons. Pastikan backend & tunnel Ngrok telah dinyalakan di laptop Anda.</span>
+            <span>Server masih belum merespons. Sistem akan terus mencoba menghubungkan kembali secara berkala.</span>
           </div>
         )}
 
@@ -140,17 +140,6 @@ export function MaintenanceScreen({
             </Button>
           )}
         </div>
-
-        {/* Instruction Note for Server Admin */}
-        <div className="mt-8 p-3.5 rounded-lg bg-secondary/30 border border-border/40 text-[11px] text-muted-foreground max-w-md text-left space-y-1">
-          <p className="font-semibold text-foreground flex items-center gap-1.5">
-            <ShieldAlert className="h-3.5 w-3.5 text-primary" />
-            Catatan untuk Administrator:
-          </p>
-          <p>
-            Untuk mengaktifkan kembali server, jalankan file <code className="text-primary font-mono bg-primary/10 px-1 py-0.5 rounded">start-audiohub.bat</code> di laptop Anda. Layanan akan otomatis tersambung kembali begitu backend online.
-          </p>
-        </div>
       </main>
 
       {/* Footer */}
@@ -160,3 +149,4 @@ export function MaintenanceScreen({
     </div>
   );
 }
+
