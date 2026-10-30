@@ -2,89 +2,107 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { ShieldAlert, ArrowLeft, Home, LogIn } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, ShieldAlert } from "lucide-react";
 
 export default function ForbiddenPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#090A0F] text-foreground flex flex-col justify-between p-6 sm:p-10 relative overflow-hidden select-none">
-      {/* Background Decorative Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute -bottom-20 right-10 w-[350px] h-[350px] bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen bg-[#0D0E12] text-foreground flex flex-col items-center justify-center p-4 sm:p-6 relative select-none font-sans">
+      {/* Subtle Background Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-rose-500/5 rounded-full blur-[140px] pointer-events-none" />
 
-      {/* Top Navbar */}
-      <header className="flex items-center justify-between z-10 max-w-6xl w-full mx-auto">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <img 
-            src="/GG-AudioHub.svg" 
-            alt="GG AudioHub Logo" 
-            className="w-8 h-8 transition-transform group-hover:scale-105" 
-          />
-          <span className="font-extrabold text-lg tracking-tight text-white">
-            GG AudioHub
-          </span>
-        </Link>
-        <span className="text-xs font-mono text-amber-400/80 border border-amber-500/30 rounded-full px-3 py-1 bg-amber-500/10 backdrop-blur-md">
-          ERR_CODE: 403_FORBIDDEN
-        </span>
-      </header>
-
-      {/* Center Content */}
-      <main className="flex-1 flex flex-col items-center justify-center text-center z-10 my-12 max-w-lg mx-auto">
-        {/* Animated Shield Graphic */}
-        <div className="relative mb-8 flex items-center justify-center">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-amber-500/30 flex items-center justify-center bg-amber-500/10 relative shadow-lg shadow-amber-500/10">
-            <ShieldAlert className="h-12 w-12 text-amber-400 animate-pulse" />
-          </div>
-        </div>
-
-        {/* Heading */}
-        <div className="relative">
-          <span className="text-6xl sm:text-8xl font-black tracking-tighter bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 bg-clip-text text-transparent drop-shadow-2xl font-mono">
-            403
-          </span>
-        </div>
-
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-4 tracking-tight">
-          Akses Terbatas & Dilindungi
-        </h2>
+      {/* Main Centered Card */}
+      <div className="w-full max-w-lg bg-[#16181E] border border-[#272A34] rounded-3xl p-8 sm:p-12 shadow-2xl relative z-10 flex flex-col items-center text-center">
         
-        <p className="text-muted-foreground text-sm sm:text-base mt-2.5 max-w-md leading-relaxed">
-          Area ini dikhususkan bagi Administrator atau Super Admin GG AudioHub. Akun Anda saat ini tidak memiliki tingkat perizinan yang sesuai untuk membuka halaman ini.
+        {/* 403 with Security Lock Illustration */}
+        <div className="mb-6 relative flex items-center justify-center">
+          <svg
+            viewBox="0 0 240 120"
+            className="w-52 sm:w-60 h-auto drop-shadow-[0_10px_25px_rgba(225,29,72,0.3)]"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Number 4 Left */}
+            <path
+              d="M44 20 V64 H14 V48 L32 20 Z M44 64 V96 H30 V78 H4 V58 L34 16 H44 V20 Z"
+              fill="#E11D48"
+            />
+
+            {/* Shield Center in place of 0 */}
+            <g transform="translate(85, 14)">
+              <rect x="0" y="2" width="70" height="80" rx="35" fill="#E11D48" />
+              <rect x="18" y="20" width="34" height="44" rx="17" fill="#16181E" />
+              {/* Padlock Icon */}
+              <rect x="25" y="38" width="20" height="18" rx="4" fill="#FFFFFF" />
+              <path
+                d="M29 38 V32 C29 27 41 27 41 32 V38"
+                stroke="#FFFFFF"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <circle cx="35" cy="46" r="2" fill="#E11D48" />
+            </g>
+
+            {/* Number 3 Right */}
+            <g transform="translate(155, 14)">
+              <path
+                d="M10 8 H52 V28 H28 V40 H44 C52 40 56 46 56 54 V66 C56 74 50 82 40 82 H10 V64 H38 V56 H22 V40 H38 V26 H10 Z"
+                fill="#E11D48"
+              />
+            </g>
+          </svg>
+        </div>
+
+        {/* Title */}
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+          Access Denied
+        </h1>
+
+        {/* Subtitle */}
+        <p className="text-gray-400 text-sm max-w-sm leading-relaxed mb-8">
+          You don&apos;t have permission to view this restricted area.{" "}
+          <button
+            onClick={() => router.back()}
+            className="text-gray-300 hover:text-white underline underline-offset-2 cursor-pointer font-medium"
+          >
+            Go back
+          </button>
+          , or head over to{" "}
+          <Link
+            href="/dashboard"
+            className="text-rose-500 hover:text-rose-400 font-semibold underline underline-offset-2"
+          >
+            Dashboard
+          </Link>
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 mt-8 w-full sm:w-auto">
-          <Button 
-            asChild
-            className="w-full sm:w-auto h-11 px-6 font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-600/20 gap-2"
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+          <button
+            onClick={() => router.back()}
+            className="w-full sm:w-auto h-10 px-5 rounded-xl border border-gray-700 bg-[#1D2028] text-gray-200 hover:border-white hover:text-white transition-all flex items-center justify-center gap-2 text-sm font-medium cursor-pointer"
           >
-            <Link href="/dashboard">
-              <Home className="h-4 w-4" />
-              Kembali ke Dashboard
-            </Link>
-          </Button>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Go Back</span>
+          </button>
 
-          <Button 
-            asChild
-            variant="outline"
-            className="w-full sm:w-auto h-11 px-6 border-border hover:bg-secondary gap-2 text-muted-foreground hover:text-white"
+          <Link
+            href="/dashboard"
+            className="w-full sm:w-auto h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition-all flex items-center justify-center gap-2 text-sm font-semibold shadow-lg shadow-rose-600/20 cursor-pointer"
           >
-            <Link href="/login">
-              <LogIn className="h-4 w-4" />
-              Ganti Akun Admin
-            </Link>
-          </Button>
+            <LayoutDashboard className="w-4 h-4" />
+            <span>Head to Dashboard</span>
+          </Link>
         </div>
-      </main>
 
-      {/* Footer */}
-      <footer className="text-center text-xs text-muted-foreground/50 z-10" suppressHydrationWarning>
-        &copy; {new Date().getFullYear()} GG AudioHub. Role-Based Access Security.
+      </div>
+
+      {/* Footer Branding */}
+      <footer className="mt-8 text-center text-xs text-gray-400/60" suppressHydrationWarning>
+        &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>
   );
 }
-
