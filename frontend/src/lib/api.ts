@@ -34,7 +34,15 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, i
     credentials: options.credentials || 'include',
   };
 
-  const response = await fetch(`${baseUrl}${endpoint}`, config);
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}${endpoint}`, config);
+  } catch (err: any) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('backend-offline'));
+    }
+    throw err;
+  }
 
   if (!response.ok) {
     let data;
@@ -44,6 +52,18 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, i
       data = await response.text();
     }
     
+    // Check for offline gateway / maintenance indicators
+    if (
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504 ||
+      (typeof data === 'string' && (data.includes('ERR_NGROK_') || (data.includes('endpoint') && data.includes('offline'))))
+    ) {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('backend-offline'));
+      }
+    }
+
     console.error(`[API ERROR] ${response.status} ${response.statusText} for URL: ${baseUrl}${endpoint}`, data);
     const message = data?.error?.message || data?.message || response.statusText || "An API error occurred";
     throw new ApiError(response.status, data, message);
