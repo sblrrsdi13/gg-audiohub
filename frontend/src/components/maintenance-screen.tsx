@@ -120,7 +120,7 @@ export function MaintenanceScreen(_props?: MaintenanceScreenProps) {
 
         {/* Subtitle in Poppins Regular */}
         <p className="font-poppins font-normal text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed mb-6">
-          You can still reach us at our social media accounts
+          You can still contact me through social media accounts.
         </p>
 
         {/* Social Media Circular Buttons */}
