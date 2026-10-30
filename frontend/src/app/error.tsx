@@ -23,19 +23,9 @@ export default function ErrorPage({
       {/* Centered Content - Direct on Page (No Card) */}
       <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
-        {/* 500 in Montserrat ExtraBold with Lightning */}
-        <div className="flex items-center justify-center font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-normal leading-none select-none relative mb-2">
-          <span>5</span>
-          <span className="relative inline-flex items-center justify-center mx-1">
-            <span>0</span>
-            {/* Lightning Bolt inside first 0 */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <svg viewBox="0 0 32 32" className="w-8 h-8 sm:w-10 sm:h-10 animate-pulse" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M18 4 L8 18 H16 L12 28 L24 14 H16 Z" fill="#FFFFFF" />
-              </svg>
-            </div>
-          </span>
-          <span>0</span>
+        {/* 500 in Montserrat ExtraBold */}
+        <div className="font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
+          500
         </div>
 
         {/* Title in Montserrat ExtraBold */}

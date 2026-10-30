@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { RefreshCw, Check, Copy } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { FaDiscord, FaGithub, FaTiktok, FaInstagram, FaLinkedin } from "react-icons/fa6";
 
 interface MaintenanceScreenProps {
@@ -19,18 +19,11 @@ export function MaintenanceScreen({
   lastChecked,
   onBypass,
 }: MaintenanceScreenProps) {
-  const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("support@ggaudiohub.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <div className="min-h-screen bg-[#111216] text-white flex flex-col items-center justify-center p-6 text-center select-none relative font-sans">
@@ -95,7 +88,7 @@ export function MaintenanceScreen({
         </p>
 
         {/* Social Media Circular Buttons */}
-        <div className="flex items-center justify-center gap-3 mb-6">
+        <div className="flex items-center justify-center gap-3 mb-8">
           <a
             href="https://discord.gg/y4EesD87se"
             target="_blank"
@@ -143,30 +136,8 @@ export function MaintenanceScreen({
           </a>
         </div>
 
-        {/* Email Pill */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-gray-400 mb-8">
-          <span>Send us an Email</span>
-          <button
-            onClick={handleCopyEmail}
-            className="px-3.5 py-1.5 rounded-full border border-gray-700/80 bg-transparent text-gray-200 hover:border-white hover:text-white transition-all flex items-center gap-1.5 cursor-pointer font-mono"
-            title="Klik untuk menyalin email"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Tersalin!</span>
-              </>
-            ) : (
-              <>
-                <span>support@ggaudiohub.com</span>
-                <Copy className="w-3 h-3 text-gray-400" />
-              </>
-            )}
-          </button>
-        </div>
-
         {/* Subtle Status & Reconnect Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-gray-400 pt-2 border-t border-gray-800/60 w-full">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-gray-400 pt-3 border-t border-gray-800/60 w-full">
           <div className="flex items-center gap-2 font-mono">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             <span>
