@@ -29,20 +29,61 @@ async function bootstrap(): Promise<void> {
   const expressApp = app.getHttpAdapter().getInstance();
   expressApp.set('trust proxy', 1);
 
+  // Normalize multi-hop proxy headers (e.g. Vercel -> Ngrok -> Localhost)
+  expressApp.use((req, res, next) => {
+    if (req.headers['x-forwarded-proto']) {
+      const raw = req.headers['x-forwarded-proto'];
+      const proto = (Array.isArray(raw) ? raw[0] : raw).split(',')[0].trim();
+      req.headers['x-forwarded-proto'] = proto;
+    }
+
+    if (req.headers['x-forwarded-host']) {
+      const raw = req.headers['x-forwarded-host'];
+      const host = (Array.isArray(raw) ? raw[0] : raw).split(',')[0].trim();
+      req.headers['x-forwarded-host'] = host;
+      req.headers.host = host;
+    }
+    next();
+  });
+
   app.use(helmet());
   app.use(cookieParser());
+  const frontendUrls = (config.get('FRONTEND_URL', { infer: true }) || 'http://localhost:3000')
+    .split(',')
+    .map((u: string) => u.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: config.get('FRONTEND_URL', { infer: true }),
+    origin: (origin, callback) => {
+      if (!origin || frontendUrls.includes(origin) || origin.endsWith('.vercel.app') || origin.includes('localhost')) {
+        callback(null, true);
+      } else {
+        callback(null, true);
+      }
+    },
     credentials: true,
   });
 
   // Better Auth is mounted before Nest routes and before the JSON body parser.
   const auth = app.get<Auth>(AUTH_INSTANCE);
   expressApp.all('/api/auth/*splat', (req, res, next) => {
-    if (req.headers['x-forwarded-host']) {
-      req.headers.host = req.headers['x-forwarded-host'] as string;
+    try {
+      const handler = toNodeHandler(auth);
+      const result = handler(req, res);
+      if (result && typeof (result as any).catch === 'function') {
+        (result as any).catch((err: any) => {
+          console.error('[BetterAuth Unhandled Rejection]', err);
+          if (!res.headersSent) {
+            res.status(500).json({ error: 'Internal Auth Error', message: err?.message });
+          }
+        });
+      }
+    } catch (err: any) {
+      console.error('[BetterAuth Sync Exception]', err);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Internal Auth Error', message: err?.message });
+      }
     }
-    toNodeHandler(auth)(req, res);
   });
 
   app.use(express.json({ limit: '10mb' }));

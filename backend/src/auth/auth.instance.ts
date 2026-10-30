@@ -27,12 +27,23 @@ export function createAuth(prisma: PrismaService, config: ConfigService<Env, tru
     socialProviders.github = { clientId: githubId, clientSecret: githubSecret };
   }
 
+  const frontendUrls = (get('FRONTEND_URL') || 'http://localhost:3000')
+    .split(',')
+    .map((u) => u.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
   return betterAuth({
     database: prismaAdapter(prisma, { provider: 'postgresql' }),
     baseURL: get('BETTER_AUTH_URL'),
     basePath: '/api/auth',
     secret: get('BETTER_AUTH_SECRET'),
-    trustedOrigins: [get('FRONTEND_URL')],
+    trustedOrigins: [
+      ...frontendUrls,
+      'https://*.vercel.app',
+      'https://*.ngrok-free.dev',
+      'https://device-spud-zodiac.ngrok-free.dev',
+      'http://localhost:3000',
+    ],
     emailAndPassword: { enabled: true },
     socialProviders,
     user: {

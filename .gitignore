@@ -30,3 +30,7 @@ backend/src/generated/
 
 # Coverage
 coverage/
+
+# Tools & Local Binaries
+tools/
+*.exe
