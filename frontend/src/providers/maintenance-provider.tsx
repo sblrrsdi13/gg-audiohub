@@ -22,7 +22,6 @@ export const useMaintenance = () => useContext(MaintenanceContext);
 export function MaintenanceProvider({ children }: { children: React.ReactNode }) {
   const [isOffline, setIsOffline] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
-  const [bypassed, setBypassed] = useState(false);
   const [countdown, setCountdown] = useState(10);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
 
@@ -121,14 +120,13 @@ export function MaintenanceProvider({ children }: { children: React.ReactNode })
     };
   }, [isOffline, checkHealth]);
 
-  if (isOffline && !bypassed) {
+  if (isOffline) {
     return (
       <MaintenanceScreen
         onRetry={checkHealth}
         isChecking={isChecking}
         countdown={countdown}
         lastChecked={lastChecked}
-        onBypass={() => setBypassed(true)}
       />
     );
   }

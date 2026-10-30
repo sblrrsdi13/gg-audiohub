@@ -9,7 +9,6 @@ interface MaintenanceScreenProps {
   isChecking: boolean;
   countdown: number;
   lastChecked: Date | null;
-  onBypass?: () => void;
 }
 
 export function MaintenanceScreen({
@@ -17,7 +16,6 @@ export function MaintenanceScreen({
   isChecking,
   countdown,
   lastChecked,
-  onBypass,
 }: MaintenanceScreenProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -210,14 +208,6 @@ export function MaintenanceScreen({
               <RefreshCw className={`w-3 h-3 ${isChecking ? "animate-spin" : ""}`} />
               <span>{isChecking ? "Memeriksa..." : "Coba Sambungkan"}</span>
             </button>
-            {onBypass && (
-              <button
-                onClick={onBypass}
-                className="px-2 py-1 text-gray-500 hover:text-gray-300 transition-colors cursor-pointer text-xs"
-              >
-                Abaikan
-              </button>
-            )}
           </div>
         </div>
 
