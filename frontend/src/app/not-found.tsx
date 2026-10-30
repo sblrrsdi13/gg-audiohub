@@ -12,18 +12,18 @@ export default function NotFound() {
       {/* Centered Content - Direct on Page (No Card) */}
       <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
-        {/* 404 in Montserrat ExtraBold (Clean without Ghost) */}
-        <div className="font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
+        {/* 404 in Montserrat ExtraBold */}
+        <div className="font-montserrat font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
           404
         </div>
 
-        {/* Title in Montserrat ExtraBold */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 font-[family-name:var(--font-montserrat)]">
+        {/* Title in Poppins SemiBold */}
+        <h1 className="font-poppins font-semibold text-2xl sm:text-3xl tracking-tight text-white mb-2">
           Page not found
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed">
+        {/* Subtitle in Poppins Regular */}
+        <p className="font-poppins font-normal text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed">
           The Page you are looking for doesn&apos;t exist or an other error occurred.{" "}
           <button
             onClick={() => router.back()}
@@ -43,7 +43,7 @@ export default function NotFound() {
       </div>
 
       {/* Footer Branding */}
-      <footer className="mt-auto pt-6 text-center text-xs text-gray-600" suppressHydrationWarning>
+      <footer className="mt-auto pt-6 text-center text-xs text-gray-600 font-poppins" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>

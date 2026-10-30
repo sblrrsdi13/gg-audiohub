@@ -24,17 +24,17 @@ export default function ErrorPage({
       <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
         {/* 500 in Montserrat ExtraBold */}
-        <div className="font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
+        <div className="font-montserrat font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
           500
         </div>
 
-        {/* Title in Montserrat ExtraBold */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 font-[family-name:var(--font-montserrat)]">
+        {/* Title in Poppins SemiBold */}
+        <h1 className="font-poppins font-semibold text-2xl sm:text-3xl tracking-tight text-white mb-2">
           Internal Server Error
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed mb-4">
+        {/* Subtitle in Poppins Regular */}
+        <p className="font-poppins font-normal text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed mb-4">
           Something unexpected occurred on our end. You can{" "}
           <button
             onClick={() => reset()}
@@ -55,7 +55,7 @@ export default function ErrorPage({
         <div className="w-full pt-4 text-center">
           <button
             onClick={() => setShowDetails(!showDetails)}
-            className="text-xs text-gray-500 hover:text-gray-300 flex items-center justify-center gap-1 mx-auto transition-colors cursor-pointer"
+            className="text-xs text-gray-500 hover:text-gray-300 flex items-center justify-center gap-1 mx-auto transition-colors cursor-pointer font-[family-name:var(--font-poppins)]"
           >
             <Terminal className="h-3 w-3" />
             <span>Detail Error</span>
@@ -81,7 +81,7 @@ export default function ErrorPage({
       </div>
 
       {/* Footer Branding */}
-      <footer className="mt-auto pt-6 text-center text-xs text-gray-600" suppressHydrationWarning>
+      <footer className="mt-auto pt-6 text-center text-xs text-gray-600 font-[family-name:var(--font-poppins)]" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>

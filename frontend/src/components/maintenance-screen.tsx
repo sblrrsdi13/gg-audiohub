@@ -128,13 +128,13 @@ export function MaintenanceScreen({
           </svg>
         </div>
 
-        {/* Title in Montserrat ExtraBold */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 font-[family-name:var(--font-montserrat)]">
+        {/* Title in Poppins SemiBold */}
+        <h1 className="font-poppins font-semibold text-2xl sm:text-3xl tracking-tight text-white mb-2">
           Site is Under maintenance
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed mb-6">
+        {/* Subtitle in Poppins Regular */}
+        <p className="font-poppins font-normal text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed mb-6">
           You can still reach us at our social media accounts
         </p>
 

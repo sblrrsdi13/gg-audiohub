@@ -13,17 +13,17 @@ export default function ForbiddenPage() {
       <div className="flex flex-col items-center max-w-md w-full my-auto z-10">
         
         {/* 403 in Montserrat ExtraBold */}
-        <div className="font-[family-name:var(--font-montserrat)] font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
+        <div className="font-montserrat font-extrabold text-[#E11D48] text-8xl sm:text-9xl tracking-tight leading-none select-none mb-4">
           403
         </div>
 
-        {/* Title in Montserrat ExtraBold */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 font-[family-name:var(--font-montserrat)]">
+        {/* Title in Poppins SemiBold */}
+        <h1 className="font-poppins font-semibold text-2xl sm:text-3xl tracking-tight text-white mb-2">
           Access Denied
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed">
+        {/* Subtitle in Poppins Regular */}
+        <p className="font-poppins font-normal text-gray-400 text-xs sm:text-sm max-w-sm leading-relaxed">
           You don&apos;t have permission to access this protected area.{" "}
           <button
             onClick={() => router.back()}
@@ -43,7 +43,7 @@ export default function ForbiddenPage() {
       </div>
 
       {/* Footer Branding */}
-      <footer className="mt-auto pt-6 text-center text-xs text-gray-600" suppressHydrationWarning>
+      <footer className="mt-auto pt-6 text-center text-xs text-gray-600 font-[family-name:var(--font-poppins)]" suppressHydrationWarning>
         &copy; {new Date().getFullYear()} GG AudioHub. All rights reserved.
       </footer>
     </div>
