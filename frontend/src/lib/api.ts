@@ -44,7 +44,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, i
     }
     
     console.error(`[API ERROR] ${response.status} ${response.statusText} for URL: ${baseUrl}${endpoint}`, data);
-    const message = data?.message || response.statusText || "An API error occurred";
+    const message = data?.error?.message || data?.message || response.statusText || "An API error occurred";
     throw new ApiError(response.status, data, message);
   }
 

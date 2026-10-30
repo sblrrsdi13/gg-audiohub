@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Delete, Param, UploadedFile, UseInterceptors, Query } from '@nestjs/common';
+import { Body, Controller, Post, Get, Delete, Param, UploadedFile, UseInterceptors, Query, BadRequestException } from '@nestjs/common';
 import type { Express } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiCookieAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -18,7 +18,7 @@ export class AudioJobsController {
   @Post('url-info')
   async getUrlInfo(@Body('url') url: string) {
     if (!url) {
-      throw new Error('URL is required');
+      throw new BadRequestException('URL is required');
     }
     return this.audioJobsService.getUrlInfo(url);
   }

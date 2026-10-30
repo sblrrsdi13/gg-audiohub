@@ -9,6 +9,7 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 const execFileAsync = promisify(execFile);
 import { fixCookieString } from '../../../utils/cookie-utils';
+import { getYtDlpPath } from '../../../utils/ytdlp-utils';
 import { v4 as uuidv4 } from 'uuid';
 
 ffmpeg.setFfmpegPath(ffmpegInstaller.path);
@@ -68,7 +69,7 @@ export class ConversionService {
               ytDlpArgs.push('--extractor-args', 'youtube:player_client=ios');
             }
 
-            await execFileAsync('yt-dlp', ytDlpArgs);
+            await execFileAsync(getYtDlpPath(), ytDlpArgs);
             downloadSuccess = true;
             break;
           } catch (e: any) {

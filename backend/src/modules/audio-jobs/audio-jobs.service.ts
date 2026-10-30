@@ -13,6 +13,7 @@ import * as path from 'path';
 import * as os from 'os';
 import axios from 'axios';
 import { fixCookieString } from '../../utils/cookie-utils';
+import { getYtDlpPath } from '../../utils/ytdlp-utils';
 
 const execFileAsync = promisify(execFile);
 
@@ -44,7 +45,7 @@ export class AudioJobsService {
         args.push('--cookies', cookiePath);
       }
 
-      const { stdout } = await execFileAsync('yt-dlp', args);
+      const { stdout } = await execFileAsync(getYtDlpPath(), args);
       const info = JSON.parse(stdout);
       return {
         title: info.title,
