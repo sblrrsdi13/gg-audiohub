@@ -1,6 +1,6 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
-import { Logger } from '@nestjs/common';
+import { Logger, OnModuleInit } from '@nestjs/common';
 import { QUEUE_NAMES } from '../../queue/queue.constants';
 import { ConversionService } from './conversion/conversion.service';
 import { RobloxUploadService } from './roblox-upload/roblox-upload.service';
@@ -11,7 +11,7 @@ import { JobStatus, ModerationStatus } from '../../generated/prisma/client';
   stalledInterval: 300000, // Cek stalled job setiap 5 menit saja
   maxStalledCount: 1,
 })
-export class AudioProcessorWorker extends WorkerHost {
+export class AudioProcessorWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(AudioProcessorWorker.name);
 
   constructor(
@@ -20,6 +20,12 @@ export class AudioProcessorWorker extends WorkerHost {
     private readonly prisma: PrismaService,
   ) {
     super();
+  }
+
+  onModuleInit() {
+    this.worker.on('error', () => {
+      // Gracefully absorb connection error when Redis is offline locally
+    });
   }
 
   async process(job: Job<any, any, string>): Promise<any> {

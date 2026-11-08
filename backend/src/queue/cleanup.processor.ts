@@ -1,5 +1,5 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Logger } from '@nestjs/common';
+import { Logger, OnModuleInit } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { QUEUE_NAMES } from './queue.constants';
 
@@ -11,8 +11,14 @@ import { QUEUE_NAMES } from './queue.constants';
   stalledInterval: 300000,
   maxStalledCount: 1,
 })
-export class CleanupProcessor extends WorkerHost {
+export class CleanupProcessor extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(CleanupProcessor.name);
+
+  onModuleInit() {
+    this.worker.on('error', () => {
+      // Gracefully absorb connection error when Redis is offline locally
+    });
+  }
 
   async process(job: Job<{ reason?: string }>): Promise<void> {
     this.logger.log(`Cleanup job ${job.id} (${job.data.reason ?? 'scheduled'})`);
