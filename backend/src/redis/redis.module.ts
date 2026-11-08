@@ -10,11 +10,19 @@ export const REDIS_CLIENT = 'REDIS_CLIENT';
   providers: [
     {
       provide: REDIS_CLIENT,
-      useFactory: (config: ConfigService<Env, true>) =>
-        new Redis(config.get('REDIS_URL', { infer: true }), {
+      useFactory: (config: ConfigService<Env, true>) => {
+        const client = new Redis(config.get('REDIS_URL', { infer: true }), {
           maxRetriesPerRequest: null,
-          enableReadyCheck: true,
-        }),
+          enableReadyCheck: false,
+          retryStrategy(times) {
+            return Math.min(times * 1000, 10000);
+          },
+        });
+        client.on('error', (err) => {
+          // Gracefully absorb connection error when Redis is not running locally
+        });
+        return client;
+      },
       inject: [ConfigService],
     },
   ],
