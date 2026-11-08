@@ -44,14 +44,22 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, i
     throw err;
   }
 
+  // Safely read body text once
+  let text = '';
+  try {
+    text = await response.text();
+  } catch {
+    text = '';
+  }
+
+  let data: any;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+
   if (!response.ok) {
-    let data;
-    try {
-      data = await response.json();
-    } catch {
-      data = await response.text();
-    }
-    
     // Check for offline gateway / maintenance indicators
     if (
       response.status === 502 ||
@@ -69,16 +77,14 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}, i
     throw new ApiError(response.status, data, message);
   }
 
-  // Handle 204 No Content
-  if (response.status === 204) {
-    return {} as T;
+  // Handle 204 No Content or empty body
+  if (response.status === 204 || data === null) {
+    return (data || {}) as T;
   }
 
-  const result = await response.json();
-  
-  if (result && typeof result === 'object' && result.success === true && 'data' in result) {
-    return result.data as T;
+  if (data && typeof data === 'object' && data.success === true && 'data' in data) {
+    return data.data as T;
   }
   
-  return result as T;
+  return data as T;
 }
