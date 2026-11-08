@@ -1,6 +1,8 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger, Inject } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import Redis from 'ioredis';
+import { REDIS_CLIENT } from '../../redis/redis.module';
 import { QUEUE_NAMES } from '../../queue/queue.constants';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateAudioJobInput } from './audio-jobs.schema';
@@ -14,6 +16,7 @@ import * as os from 'os';
 import axios from 'axios';
 import { fixCookieString } from '../../utils/cookie-utils';
 import { getYtDlpPath } from '../../utils/ytdlp-utils';
+import { AudioProcessorWorker } from './audio-processor.worker';
 
 const execFileAsync = promisify(execFile);
 
@@ -24,8 +27,10 @@ export class AudioJobsService {
   private readonly logger = new Logger(AudioJobsService.name);
   constructor(
     @InjectQueue(QUEUE_NAMES.AUDIO_CONVERSION) private readonly conversionQueue: Queue,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private readonly prisma: PrismaService,
     private readonly crypto: CryptoService,
+    private readonly audioProcessorWorker: AudioProcessorWorker,
   ) {}
 
   async getUrlInfo(url: string) {
@@ -99,13 +104,13 @@ export class AudioJobsService {
       }
     });
 
-    // 4. Dispatch to BullMQ for conversion
+    // 4. Dispatch to BullMQ or direct worker execution
     let fileBuffer;
     if (file) {
       fileBuffer = file.buffer.toString('base64');
     }
 
-    await this.conversionQueue.add('convert-audio', {
+    const jobPayload = {
       conversionJobId: conversionJob.id,
       uploadJobId: uploadJob.id,
       robloxAccountId: input.robloxAccountId,
@@ -116,7 +121,25 @@ export class AudioJobsService {
       maxDuration: input.maxDuration,
       fileBuffer, 
       originalFileName: audioFile.title,
-    });
+    };
+
+    const isRedisReady = this.redis && this.redis.status === 'ready';
+
+    if (isRedisReady) {
+      try {
+        await Promise.race([
+          this.conversionQueue.add('convert-audio', jobPayload),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Queue timeout (2000ms)')), 2000)),
+        ]);
+        this.logger.log(`Dispatched audio conversion job ${conversionJob.id} to BullMQ queue`);
+      } catch (err: any) {
+        this.logger.warn(`Failed to dispatch to BullMQ (${err.message}). Falling back to direct in-process conversion.`);
+        this.runDirectly(jobPayload);
+      }
+    } else {
+      this.logger.log(`Redis is offline (${this.redis?.status ?? 'unknown'}). Executing audio conversion job ${conversionJob.id} directly in background.`);
+      this.runDirectly(jobPayload);
+    }
 
     return {
       success: true,
@@ -126,6 +149,16 @@ export class AudioJobsService {
         uploadJobId: uploadJob.id,
       }
     };
+  }
+
+  private runDirectly(jobPayload: any): void {
+    setImmediate(async () => {
+      try {
+        await this.audioProcessorWorker.executeJob(jobPayload);
+      } catch (err: any) {
+        this.logger.error(`Direct execution failed for job ${jobPayload.conversionJobId}: ${err.message}`, err.stack);
+      }
+    });
   }
 
   async findUserJobs(userId: string) {

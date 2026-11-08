@@ -29,6 +29,10 @@ export class AudioProcessorWorker extends WorkerHost implements OnModuleInit {
   }
 
   async process(job: Job<any, any, string>): Promise<any> {
+    return this.executeJob(job.data);
+  }
+
+  async executeJob(data: any): Promise<any> {
     const {
       conversionJobId,
       uploadJobId,
@@ -40,7 +44,7 @@ export class AudioProcessorWorker extends WorkerHost implements OnModuleInit {
       maxDuration,
       fileBuffer,
       originalFileName,
-    } = job.data;
+    } = data;
 
     try {
       // 1. Mark ConversionJob as PROCESSING
